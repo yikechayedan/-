@@ -38,14 +38,17 @@ FetchContent_MakeAvailable(googletest)
 # Add test executable
 enable_testing()
 
+file(GLOB TEST_SRC_FILES "src/gtest/*.cpp")
+
 add_executable(
   unit_tests
-  # Link your test executable to the gtest/gtest_main library
+  ${TEST_SRC_FILES} # <--- 修正：添加测试源文件
 )
 
 target_link_libraries(
   unit_tests
   gtest_main
+  antlr4_shared
   # Link any libraries your tests need
 )
 
