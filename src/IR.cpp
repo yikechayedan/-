@@ -2,24 +2,73 @@
 #include <sstream>
 
 // --------------------- Global ---------------------
-static int name_count = 0;
+int name_count = 0;
+int label_count = 0;
+
 std::string new_reg_name() {
     return std::to_string(name_count++);
+}
+void reset_name_count() {
+    name_count = 0;
+    label_count = 0;
+}
+std::string new_label_name() {
+    return std::to_string(label_count++);
 }
 
 // --------------------- Type ---------------------
 std::string Type::toIRString() const {
     if (typeID == IntegerTyID) return "i32";
+    if (typeID == Int1TyID) return "i1";
     if (typeID == VoidTyID) return "void";
     if (typeID == PointerTyID) return containedType->toIRString() + "*";
+    if (typeID == ArrayTyID) return "[" + std::to_string(numElements) + " x " + containedType->toIRString() + "]";
     return "unknown";
+}
+
+// --------------------- ConstantArray ---------------------
+std::string ConstantArray::toIRString() const {
+    // [i32 1, i32 2]
+    std::string s = "[";
+    for (size_t i = 0; i < elements.size(); ++i) {
+        if (i > 0) s += ", ";
+        s += elements[i]->toIRString();
+    }
+    s += "]";
+    return s;
+}
+
+// --------------------- GetElementPtrInst ---------------------
+GetElementPtrInst::GetElementPtrInst(Value* ptr, std::vector<Value*> idxs, const std::string& n)
+    : Instruction(Type::getPointerTy(Type::getIntegerTy()), "getelementptr", n), ptr(ptr), idxs(idxs) {
+    // 简化类型推导
+    Type* baseType = ptr->getType()->containedType;
+    if (baseType->isArrayTy()) {
+        Type* ret = baseType;
+        for (size_t k = 0; k < idxs.size(); ++k) {
+             if (k == 0) continue; 
+             if (ret->isArrayTy()) ret = ret->containedType;
+        }
+        type = Type::getPointerTy(ret);
+    } else {
+        type = ptr->getType();
+    }
+}
+
+void GetElementPtrInst::print(std::ostream& os) const {
+    os << name << " = getelementptr " << ptr->getType()->containedType->toIRString() 
+       << ", " << ptr->getType()->toIRString() << " " << ptr->getName();
+    
+    for (auto idx : idxs) {
+        os << ", " << idx->getType()->toIRString() << " " << idx->getName();
+    }
 }
 
 // --------------------- Module ---------------------
 Module::Module(const std::string& name) {
     // LLVM IR Module Header
-    std::cout << "; ModuleID = '" << name << "'" << std::endl;
-    std::cout << "source_filename = \"" << name << "\"" << std::endl;
+    // We don't print immediately in constructor usually, but here it seems we don't store the stream.
+    // The print method does the printing.
 }
 
 void Module::print(std::ostream& os) const {
@@ -27,9 +76,10 @@ void Module::print(std::ostream& os) const {
     os << "source_filename = \"moudle\"" << std::endl;
     os << std::endl;
 
-    // 打印外部声明 (如库函数)
+    // 打印外部声明 (如库函数) & 全局变量
     for (const auto& decl : globalDeclarations) {
-        os << "declare " << decl->toIRString() << std::endl;
+        decl->print(os);
+        os << std::endl;
     }
     if (!globalDeclarations.empty()) os << std::endl;
 
@@ -41,19 +91,39 @@ void Module::print(std::ostream& os) const {
 }
 
 // --------------------- Function ---------------------
-Function::Function(Type* retType, const std::string& name) 
-    : Value(retType, "@" + name) {
-    // 创建入口基本块
-    entryBlock = new BasicBlock("entry");
-    basicBlocks.emplace_back(entryBlock);
+Function::Function(Type* retType, const std::string& name, const std::vector<Type*>& paramTypes) 
+    : Value(retType, "@" + name), entryBlock(nullptr) {
+    
+    // Create Arguments
+    for (size_t i = 0; i < paramTypes.size(); ++i) {
+        arguments.push_back(new Argument(paramTypes[i], "%arg" + std::to_string(i)));
+    }
 }
 
 void Function::print(std::ostream& os) const {
-    os << "define " << type->toIRString() << " " << name << "() {" << std::endl;
-    for (const auto& bb : basicBlocks) {
-        bb->print(os);
+    if (basicBlocks.empty()) {
+        // Declaration
+        os << "declare " << type->toIRString() << " " << name << "(";
+        for (size_t i = 0; i < arguments.size(); ++i) {
+            if (i > 0) os << ", ";
+            os << arguments[i]->getType()->toIRString();
+            // Declarations usually don't need arg names, but it's allowed.
+        }
+        os << ")";
+    } else {
+        // Definition
+        os << "define " << type->toIRString() << " " << name << "(";
+        for (size_t i = 0; i < arguments.size(); ++i) {
+            if (i > 0) os << ", ";
+            os << arguments[i]->getType()->toIRString() << " " << arguments[i]->getName();
+        }
+        os << ") {" << std::endl;
+        for (const auto& bb : basicBlocks) {
+            bb->print(os);
+        }
+        os << "}";
     }
-    os << "}" << std::endl;
+    os << std::endl;
 }
 
 // --------------------- BasicBlock ---------------------
@@ -69,8 +139,8 @@ void BasicBlock::print(std::ostream& os) const {
 bool BasicBlock::isTerminated() const {
     if (instructions.empty()) return false;
     // 检查最后一条指令是否是 RetInst 或 BrInst
-    return instructions.back()->getName().rfind("ret", 0) == 0 ||
-           instructions.back()->getName().rfind("br", 0) == 0;
+    std::string op = instructions.back()->getOpCode();
+    return op == "ret" || op == "br";
 }
 
 // --------------------- Instructions ---------------------
@@ -119,4 +189,60 @@ void BinaryInst::print(std::ostream& os) const {
     // %add = add i32 %0, 1
     os << name << " = " << opName << " " << op1->getType()->toIRString() 
        << " " << op1->getName() << ", " << op2->getName();
+}
+
+// Branch
+BranchInst::BranchInst(BasicBlock* bb)
+    : Instruction(Type::getVoidTy(), "br", "br"), dest(bb) {}
+void BranchInst::print(std::ostream& os) const {
+    // br label %dest
+    os << "br label %" << dest->getName();
+}
+
+// CondBranch
+CondBranchInst::CondBranchInst(Value* cond, BasicBlock* t, BasicBlock* f)
+    : Instruction(Type::getVoidTy(), "br", "br"), cond(cond), trueBB(t), falseBB(f) {}
+void CondBranchInst::print(std::ostream& os) const {
+    // br i1 %cond, label %true, label %false
+    os << "br i1 " << cond->getName() << ", label %" << trueBB->getName() 
+       << ", label %" << falseBB->getName();
+}
+
+// ICmp
+ICmpInst::ICmpInst(OpID op, Value* v1, Value* v2, const std::string& n)
+    : Instruction(Type::getInt1Ty(), "icmp", n), op(op), op1(v1), op2(v2) {}
+    
+std::string ICmpInst::getOpName(OpID op) {
+    switch (op) {
+        case EQ: return "eq";
+        case NE: return "ne";
+        case GT: return "sgt"; // signed greater than
+        case GE: return "sge";
+        case LT: return "slt";
+        case LE: return "sle";
+        default: return "unknown";
+    }
+}
+
+void ICmpInst::print(std::ostream& os) const {
+    // %cmp = icmp eq i32 %0, %1
+    os << name << " = icmp " << getOpName(op) << " " << op1->getType()->toIRString() 
+       << " " << op1->getName() << ", " << op2->getName();
+}
+
+// Call
+CallInst::CallInst(Function* f, const std::vector<Value*>& args, const std::string& n)
+    : Instruction(f->getType(), "call", n), func(f), args(args) {}
+
+void CallInst::print(std::ostream& os) const {
+    // %call = call i32 @foo(i32 %0, i32 %1)
+    if (type->typeID != Type::VoidTyID) {
+        os << name << " = ";
+    }
+    os << "call " << func->getType()->toIRString() << " " << func->getName() << "(";
+    for (size_t i = 0; i < args.size(); ++i) {
+        if (i > 0) os << ", ";
+        os << args[i]->getType()->toIRString() << " " << args[i]->getName();
+    }
+    os << ")";
 }

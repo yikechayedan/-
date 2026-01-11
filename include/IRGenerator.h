@@ -21,6 +21,12 @@ private:
     // 作用域堆栈：每个元素是一个作用域的符号表
     std::vector<std::map<std::string, SymbolEntry>> scopeStack; 
     
+    // 循环栈：记录当前所在的循环的 <condBB, nextBB>，用于 break/continue
+    std::vector<std::pair<BasicBlock*, BasicBlock*>> loopStack;
+    
+    // 函数表：记录函数名 -> Function*
+    std::map<std::string, Function*> funcMap;
+
     // 查找符号
     SymbolEntry* lookupSymbol(const std::string& name);
 
