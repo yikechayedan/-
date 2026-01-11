@@ -295,6 +295,14 @@ public:
     static std::string getOpName(OpID op);
 };
 
+class ZExtInst : public Instruction {
+private:
+    Value* src;
+public:
+    ZExtInst(Value* v, Type* targetTy, const std::string& n);
+    void print(std::ostream& os) const override;
+};
+
 class GetElementPtrInst : public Instruction {
 private:
     Value* ptr;

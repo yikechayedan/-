@@ -9,12 +9,12 @@ entry:
   %j = alloca i32, align 4
   %flag = alloca i32, align 4
   store i32 0, i32* %j, align 4
-  br label %while_cond_0
-while_cond_0:
+  br label %w_c0
+w_c0:
   %0 = load i32, i32* %j, align 4
   %1 = icmp slt i32 %0, 4
-  br i1 %1, label %while_body_1, label %while_next_2
-while_body_1:
+  br i1 %1, label %w_b0, label %w_n0
+w_b0:
   %2 = load i32, i32* %j, align 4
   %3 = getelementptr [4 x i32], [4 x i32]* %a, i32 0, i32 %2
   %4 = load i32, i32* %n, align 4
@@ -26,8 +26,8 @@ while_body_1:
   %8 = load i32, i32* %j, align 4
   %9 = add i32 %8, 1
   store i32 %9, i32* %j, align 4
-  br label %while_cond_0
-while_next_2:
+  br label %w_c0
+w_n0:
   %10 = getelementptr [4 x i32], [4 x i32]* %a, i32 0, i32 0
   %11 = load i32, i32* %10, align 4
   %12 = getelementptr [4 x i32], [4 x i32]* %a, i32 0, i32 3
@@ -39,14 +39,14 @@ while_next_2:
   %18 = load i32, i32* %17, align 4
   %19 = icmp eq i32 %16, %18
   %20 = and i1 %14, %19
-  br i1 %20, label %if_true_3, label %if_false_4
-if_true_3:
+  br i1 %20, label %if_t1, label %if_f1
+if_t1:
   store i32 1, i32* %flag, align 4
-  br label %if_next_5
-if_false_4:
+  br label %if_n1
+if_f1:
   store i32 0, i32* %flag, align 4
-  br label %if_next_5
-if_next_5:
+  br label %if_n1
+if_n1:
   %21 = load i32, i32* %flag, align 4
   ret i32 %21
 }
@@ -61,17 +61,17 @@ entry:
   store i32 %1, i32* %flag, align 4
   %2 = load i32, i32* %flag, align 4
   %3 = icmp eq i32 %2, 1
-  br i1 %3, label %if_true_0, label %if_false_1
-if_true_0:
+  br i1 %3, label %if_t0, label %if_f0
+if_t0:
   %4 = load i32, i32* %test, align 4
   call void @putint(i32 %4)
-  br label %if_next_2
-if_false_1:
+  br label %if_n0
+if_f0:
   store i32 0, i32* %flag, align 4
   %6 = load i32, i32* %flag, align 4
   call void @putint(i32 %6)
-  br label %if_next_2
-if_next_2:
+  br label %if_n0
+if_n0:
   store i32 10, i32* %flag, align 4
   %8 = load i32, i32* %flag, align 4
   call void @putch(i32 %8)

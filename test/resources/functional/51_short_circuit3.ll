@@ -44,10 +44,10 @@ entry:
   %2 = icmp ne i32 %0, 0
   %3 = icmp ne i32 %1, 0
   %4 = and i1 %2, %3
-  br i1 %4, label %if_true_0, label %if_next_1
-if_true_0:
-  br label %if_next_1
-if_next_1:
+  br i1 %4, label %if_t0, label %if_n0
+if_t0:
+  br label %if_n0
+if_n0:
   %5 = load i32, i32* @a, align 4
   call void @putint(i32 %5)
   call void @putch(i32 32)
@@ -61,10 +61,10 @@ if_next_1:
   %13 = icmp ne i32 %11, 0
   %14 = icmp ne i32 %12, 0
   %15 = and i1 %13, %14
-  br i1 %15, label %if_true_2, label %if_next_3
-if_true_2:
-  br label %if_next_3
-if_next_3:
+  br i1 %15, label %if_t1, label %if_n1
+if_t1:
+  br label %if_n1
+if_n1:
   %16 = load i32, i32* @a, align 4
   call void @putint(i32 %16)
   call void @putch(i32 32)
@@ -79,10 +79,10 @@ if_next_3:
   %24 = call i32 @set_d(i32 3)
   %25 = icmp ne i32 %24, 0
   %26 = and i1 %23, %25
-  br i1 %26, label %if_true_4, label %if_next_5
-if_true_4:
-  br label %if_next_5
-if_next_5:
+  br i1 %26, label %if_t2, label %if_n2
+if_t2:
+  br label %if_n2
+if_n2:
   %27 = load i32, i32* @d, align 4
   call void @putint(i32 %27)
   call void @putch(i32 32)
@@ -91,61 +91,62 @@ if_next_5:
   %32 = call i32 @set_d(i32 4)
   %33 = icmp ne i32 %32, 0
   %34 = or i1 %31, %33
-  br i1 %34, label %if_true_6, label %if_next_7
-if_true_6:
-  br label %if_next_7
-if_next_7:
+  br i1 %34, label %if_t3, label %if_n3
+if_t3:
+  br label %if_n3
+if_n3:
   %35 = load i32, i32* @d, align 4
   call void @putint(i32 %35)
   call void @putch(i32 10)
   %38 = add i32 2, 1
   %39 = sub i32 3, %38
   %40 = icmp sge i32 16, %39
-  br i1 %40, label %if_true_8, label %if_next_9
-if_true_8:
+  br i1 %40, label %if_t4, label %if_n4
+if_t4:
   call void @putch(i32 65)
-  br label %if_next_9
-if_next_9:
+  br label %if_n4
+if_n4:
   %42 = sub i32 25, 7
   %43 = mul i32 6, 3
   %44 = sub i32 36, %43
   %45 = icmp ne i32 %42, %44
-  br i1 %45, label %if_true_10, label %if_next_11
-if_true_10:
+  br i1 %45, label %if_t5, label %if_n5
+if_t5:
   call void @putch(i32 66)
-  br label %if_next_11
-if_next_11:
+  br label %if_n5
+if_n5:
   %47 = icmp slt i32 1, 8
   %48 = srem i32 7, 2
   %49 = icmp ne i1 %47, %48
-  br i1 %49, label %if_true_12, label %if_next_13
-if_true_12:
+  br i1 %49, label %if_t6, label %if_n6
+if_t6:
   call void @putch(i32 67)
-  br label %if_next_13
-if_next_13:
+  br label %if_n6
+if_n6:
   %51 = icmp sgt i32 3, 4
   %52 = icmp eq i1 %51, 0
-  br i1 %52, label %if_true_14, label %if_next_15
-if_true_14:
+  br i1 %52, label %if_t7, label %if_n7
+if_t7:
   call void @putch(i32 68)
-  br label %if_next_15
-if_next_15:
-  %54 = icmp sle i32 0, 77
+  br label %if_n7
+if_n7:
+  %54 = icmp sle i32 102, 63
   %55 = icmp eq i32 1, %54
-  br i1 %55, label %if_true_16, label %if_next_17
-if_true_16:
+  br i1 %55, label %if_t8, label %if_n8
+if_t8:
   call void @putch(i32 69)
-  br label %if_next_17
-if_next_17:
+  br label %if_n8
+if_n8:
   %57 = sub i32 5, 6
   %58 = icmp eq i32 0, 0
-  %59 = sub i32 0, %58
-  %60 = icmp eq i32 %57, %59
-  br i1 %60, label %if_true_18, label %if_next_19
-if_true_18:
+  %59 = zext i1 %58 to i32
+  %60 = sub i32 0, %59
+  %61 = icmp eq i32 %57, %60
+  br i1 %61, label %if_t9, label %if_n9
+if_t9:
   call void @putch(i32 70)
-  br label %if_next_19
-if_next_19:
+  br label %if_n9
+if_n9:
   call void @putch(i32 10)
   %i0 = alloca i32, align 4
   store i32 0, i32* %i0, align 4
@@ -157,86 +158,88 @@ if_next_19:
   store i32 3, i32* %i3, align 4
   %i4 = alloca i32, align 4
   store i32 4, i32* %i4, align 4
-  br label %while_cond_20
-while_cond_20:
-  %63 = load i32, i32* %i0, align 4
-  %64 = load i32, i32* %i1, align 4
-  %65 = icmp ne i32 %63, 0
+  br label %w_c10
+w_c10:
+  %64 = load i32, i32* %i0, align 4
+  %65 = load i32, i32* %i1, align 4
   %66 = icmp ne i32 %64, 0
-  %67 = and i1 %65, %66
-  br i1 %67, label %while_body_21, label %while_next_22
-while_body_21:
+  %67 = icmp ne i32 %65, 0
+  %68 = and i1 %66, %67
+  br i1 %68, label %w_b10, label %w_n10
+w_b10:
   call void @putch(i32 32)
-  br label %while_cond_20
-while_next_22:
-  %69 = load i32, i32* %i0, align 4
-  %70 = load i32, i32* %i1, align 4
-  %71 = icmp ne i32 %69, 0
+  br label %w_c10
+w_n10:
+  %70 = load i32, i32* %i0, align 4
+  %71 = load i32, i32* %i1, align 4
   %72 = icmp ne i32 %70, 0
-  %73 = or i1 %71, %72
-  br i1 %73, label %if_true_23, label %if_next_24
-if_true_23:
+  %73 = icmp ne i32 %71, 0
+  %74 = or i1 %72, %73
+  br i1 %74, label %if_t11, label %if_n11
+if_t11:
   call void @putch(i32 67)
-  br label %if_next_24
-if_next_24:
-  %75 = load i32, i32* %i0, align 4
-  %76 = load i32, i32* %i1, align 4
-  %77 = icmp sge i32 %75, %76
-  %78 = load i32, i32* %i1, align 4
-  %79 = load i32, i32* %i0, align 4
-  %80 = icmp sle i32 %78, %79
-  %81 = or i1 %77, %80
-  br i1 %81, label %if_true_25, label %if_next_26
-if_true_25:
+  br label %if_n11
+if_n11:
+  %76 = load i32, i32* %i0, align 4
+  %77 = load i32, i32* %i1, align 4
+  %78 = icmp sge i32 %76, %77
+  %79 = load i32, i32* %i1, align 4
+  %80 = load i32, i32* %i0, align 4
+  %81 = icmp sle i32 %79, %80
+  %82 = or i1 %78, %81
+  br i1 %82, label %if_t12, label %if_n12
+if_t12:
   call void @putch(i32 72)
-  br label %if_next_26
-if_next_26:
-  %83 = load i32, i32* %i2, align 4
-  %84 = load i32, i32* %i1, align 4
-  %85 = icmp sge i32 %83, %84
-  %86 = load i32, i32* %i4, align 4
-  %87 = load i32, i32* %i3, align 4
-  %88 = icmp ne i32 %86, %87
-  %89 = and i1 %85, %88
-  br i1 %89, label %if_true_27, label %if_next_28
-if_true_27:
+  br label %if_n12
+if_n12:
+  %84 = load i32, i32* %i2, align 4
+  %85 = load i32, i32* %i1, align 4
+  %86 = icmp sge i32 %84, %85
+  %87 = load i32, i32* %i4, align 4
+  %88 = load i32, i32* %i3, align 4
+  %89 = icmp ne i32 %87, %88
+  %90 = and i1 %86, %89
+  br i1 %90, label %if_t13, label %if_n13
+if_t13:
   call void @putch(i32 73)
-  br label %if_next_28
-if_next_28:
-  %91 = load i32, i32* %i0, align 4
-  %92 = load i32, i32* %i1, align 4
-  %93 = icmp eq i32 %92, 0
-  %94 = icmp eq i32 %91, %93
-  %95 = load i32, i32* %i3, align 4
-  %96 = load i32, i32* %i3, align 4
-  %97 = icmp slt i32 %95, %96
-  %98 = and i1 %94, %97
-  %99 = load i32, i32* %i4, align 4
-  %100 = load i32, i32* %i4, align 4
-  %101 = icmp sge i32 %99, %100
-  %102 = or i1 %98, %101
-  br i1 %102, label %if_true_29, label %if_next_30
-if_true_29:
+  br label %if_n13
+if_n13:
+  %92 = load i32, i32* %i0, align 4
+  %93 = load i32, i32* %i1, align 4
+  %94 = icmp eq i32 %93, 0
+  %95 = zext i1 %94 to i32
+  %96 = icmp eq i32 %92, %95
+  %97 = load i32, i32* %i3, align 4
+  %98 = load i32, i32* %i3, align 4
+  %99 = icmp slt i32 %97, %98
+  %100 = and i1 %96, %99
+  %101 = load i32, i32* %i4, align 4
+  %102 = load i32, i32* %i4, align 4
+  %103 = icmp sge i32 %101, %102
+  %104 = or i1 %100, %103
+  br i1 %104, label %if_t14, label %if_n14
+if_t14:
   call void @putch(i32 74)
-  br label %if_next_30
-if_next_30:
-  %104 = load i32, i32* %i0, align 4
-  %105 = load i32, i32* %i1, align 4
-  %106 = icmp eq i32 %105, 0
-  %107 = icmp eq i32 %104, %106
-  %108 = load i32, i32* %i3, align 4
-  %109 = load i32, i32* %i3, align 4
-  %110 = icmp slt i32 %108, %109
-  %111 = load i32, i32* %i4, align 4
-  %112 = load i32, i32* %i4, align 4
-  %113 = icmp sge i32 %111, %112
-  %114 = and i1 %110, %113
-  %115 = or i1 %107, %114
-  br i1 %115, label %if_true_31, label %if_next_32
-if_true_31:
+  br label %if_n14
+if_n14:
+  %106 = load i32, i32* %i0, align 4
+  %107 = load i32, i32* %i1, align 4
+  %108 = icmp eq i32 %107, 0
+  %109 = zext i1 %108 to i32
+  %110 = icmp eq i32 %106, %109
+  %111 = load i32, i32* %i3, align 4
+  %112 = load i32, i32* %i3, align 4
+  %113 = icmp slt i32 %111, %112
+  %114 = load i32, i32* %i4, align 4
+  %115 = load i32, i32* %i4, align 4
+  %116 = icmp sge i32 %114, %115
+  %117 = and i1 %113, %116
+  %118 = or i1 %110, %117
+  br i1 %118, label %if_t15, label %if_n15
+if_t15:
   call void @putch(i32 75)
-  br label %if_next_32
-if_next_32:
+  br label %if_n15
+if_n15:
   call void @putch(i32 10)
   ret i32 0
 }

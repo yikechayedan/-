@@ -5,8 +5,8 @@ define i32 @main() {
 entry:
   %a = alloca i32, align 4
   %b = alloca i32, align 4
-  store i32 70, i32* %a, align 4
-  store i32 0, i32* %b, align 4
+  store i32 56, i32* %a, align 4
+  store i32 4, i32* %b, align 4
   %0 = load i32, i32* %a, align 4
   %1 = sub i32 0, 4
   %2 = sub i32 %0, %1
@@ -15,25 +15,28 @@ entry:
   store i32 %4, i32* %a, align 4
   %5 = load i32, i32* %a, align 4
   %6 = icmp eq i32 %5, 0
-  %7 = icmp eq i1 %6, 0
-  %8 = icmp eq i1 %7, 0
-  %9 = sub i32 0, %8
-  %10 = icmp ne i32 %9, 0
-  br i1 %10, label %if_true_0, label %if_false_1
-if_true_0:
-  %11 = sub i32 0, 1
+  %7 = zext i1 %6 to i32
+  %8 = icmp eq i32 %7, 0
+  %9 = zext i1 %8 to i32
+  %10 = icmp eq i32 %9, 0
+  %11 = zext i1 %10 to i32
   %12 = sub i32 0, %11
-  %13 = sub i32 0, %12
-  store i32 %13, i32* %a, align 4
-  br label %if_next_2
-if_false_1:
-  %14 = load i32, i32* %b, align 4
-  %15 = add i32 0, %14
-  store i32 %15, i32* %a, align 4
-  br label %if_next_2
-if_next_2:
-  %16 = load i32, i32* %a, align 4
-  call void @putint(i32 %16)
+  %13 = icmp ne i32 %12, 0
+  br i1 %13, label %if_t0, label %if_f0
+if_t0:
+  %14 = sub i32 0, 1
+  %15 = sub i32 0, %14
+  %16 = sub i32 0, %15
+  store i32 %16, i32* %a, align 4
+  br label %if_n0
+if_f0:
+  %17 = load i32, i32* %b, align 4
+  %18 = add i32 0, %17
+  store i32 %18, i32* %a, align 4
+  br label %if_n0
+if_n0:
+  %19 = load i32, i32* %a, align 4
+  call void @putint(i32 %19)
   ret i32 0
 }
 

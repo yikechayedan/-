@@ -230,6 +230,16 @@ void ICmpInst::print(std::ostream& os) const {
        << " " << op1->getName() << ", " << op2->getName();
 }
 
+// ZExt
+ZExtInst::ZExtInst(Value* v, Type* targetTy, const std::string& n)
+    : Instruction(targetTy, "zext", n), src(v) {}
+
+void ZExtInst::print(std::ostream& os) const {
+    // %1 = zext i1 %0 to i32
+    os << name << " = zext " << src->getType()->toIRString() << " " << src->getName() 
+       << " to " << type->toIRString();
+}
+
 // Call
 CallInst::CallInst(Function* f, const std::vector<Value*>& args, const std::string& n)
     : Instruction(f->getType(), "call", n), func(f), args(args) {}

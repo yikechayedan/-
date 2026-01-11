@@ -9,14 +9,14 @@ entry:
   %i = alloca i32, align 4
   store i32 0, i32* %i, align 4
   store i32 1, i32* @k, align 4
-  br label %while_cond_0
-while_cond_0:
+  br label %w_c0
+w_c0:
   %0 = load i32, i32* %i, align 4
   %1 = load i32, i32* @n, align 4
   %2 = sub i32 %1, 1
   %3 = icmp sle i32 %0, %2
-  br i1 %3, label %while_body_1, label %while_next_2
-while_body_1:
+  br i1 %3, label %w_b0, label %w_n0
+w_b0:
   %4 = load i32, i32* %i, align 4
   %5 = add i32 %4, 1
   store i32 %5, i32* %i, align 4
@@ -26,8 +26,8 @@ while_body_1:
   %9 = load i32, i32* @k, align 4
   %10 = add i32 %8, %9
   store i32 %10, i32* @k, align 4
-  br label %while_cond_0
-while_next_2:
+  br label %w_c0
+w_n0:
   %11 = load i32, i32* @k, align 4
   call void @putint(i32 %11)
   %13 = load i32, i32* @k, align 4

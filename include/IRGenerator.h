@@ -33,6 +33,17 @@ private:
     // 辅助函数：创建和插入指令
     void addInstruction(Instruction* inst);
     int computeConstValue(SysYParser::ExpContext *ctx);
+    int computeConstInitVal(SysYParser::ConstInitValContext *ctx);
+    
+    // 数组初始化辅助
+    void flattenInitList(SysYParser::InitValContext* ctx, Type* type, std::vector<Value*>& flatList);
+    void flattenConstInitList(SysYParser::ConstInitValContext* ctx, Type* type, std::vector<Value*>& flatList);
+    void flattenInitListToConstants(SysYParser::InitValContext* ctx, Type* type, std::vector<Value*>& flatList);
+    Value* getZero(Type* ty);
+
+    // 类型转换辅助
+    Value* ensureInt32(Value* v);
+    Value* ensureInt1(Value* v);
 
 public:
     IRGenerator();

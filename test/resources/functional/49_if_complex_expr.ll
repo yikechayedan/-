@@ -28,12 +28,12 @@ entry:
   %12 = icmp ne i32 %11, 0
   %13 = and i1 %8, %12
   %14 = or i1 %4, %13
-  br i1 %14, label %if_true_0, label %if_next_1
-if_true_0:
+  br i1 %14, label %if_t0, label %if_n0
+if_t0:
   %15 = load i32, i32* %result, align 4
   call void @putint(i32 %15)
-  br label %if_next_1
-if_next_1:
+  br label %if_n0
+if_n0:
   %17 = load i32, i32* %d, align 4
   %18 = srem i32 %17, 2
   %19 = add i32 %18, 67
@@ -48,13 +48,13 @@ if_next_1:
   %28 = icmp ne i32 %27, 0
   %29 = and i1 %24, %28
   %30 = or i1 %20, %29
-  br i1 %30, label %if_true_2, label %if_next_3
-if_true_2:
+  br i1 %30, label %if_t1, label %if_n1
+if_t1:
   store i32 4, i32* %result, align 4
   %31 = load i32, i32* %result, align 4
   call void @putint(i32 %31)
-  br label %if_next_3
-if_next_3:
+  br label %if_n1
+if_n1:
   ret i32 0
 }
 

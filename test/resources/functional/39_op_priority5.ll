@@ -44,11 +44,11 @@ entry:
   %30 = sub i32 %26, %29
   %31 = icmp eq i32 %25, %30
   %32 = or i1 %20, %31
-  br i1 %32, label %if_true_0, label %if_next_1
-if_true_0:
+  br i1 %32, label %if_t0, label %if_n0
+if_t0:
   store i32 1, i32* %flag, align 4
-  br label %if_next_1
-if_next_1:
+  br label %if_n0
+if_n0:
   %33 = load i32, i32* %flag, align 4
   call void @putint(i32 %33)
   %35 = load i32, i32* %flag, align 4
