@@ -4,6 +4,8 @@
 // --------------------- Global ---------------------
 int name_count = 0;
 int label_count = 0;
+int var_count = 0;
+int global_unique_id = 0; // Never reset
 
 std::string new_reg_name() {
     return std::to_string(name_count++);
@@ -11,9 +13,13 @@ std::string new_reg_name() {
 void reset_name_count() {
     name_count = 0;
     label_count = 0;
+    var_count = 0;
 }
 std::string new_label_name() {
     return std::to_string(label_count++);
+}
+std::string new_var_suffix() {
+    return std::to_string(global_unique_id++);
 }
 
 // --------------------- Type ---------------------
@@ -28,8 +34,9 @@ std::string Type::toIRString() const {
 
 // --------------------- ConstantArray ---------------------
 std::string ConstantArray::toIRString() const {
-    // [i32 1, i32 2]
-    std::string s = "[";
+    // [2 x i32] [i32 1, i32 2]
+    std::string s = type->toIRString() + " ";
+    s += "[";
     for (size_t i = 0; i < elements.size(); ++i) {
         if (i > 0) s += ", ";
         s += elements[i]->toIRString();
@@ -240,12 +247,21 @@ void ZExtInst::print(std::ostream& os) const {
        << " to " << type->toIRString();
 }
 
+// PtrToInt
+PtrToIntInst::PtrToIntInst(Value* v, Type* targetTy, const std::string& n)
+    : Instruction(targetTy, "ptrtoint", n), src(v) {}
+
+void PtrToIntInst::print(std::ostream& os) const {
+    // %1 = ptrtoint i32* %0 to i32
+    os << name << " = ptrtoint " << src->getType()->toIRString() << " " << src->getName() 
+       << " to " << type->toIRString();
+}
+
 // Call
 CallInst::CallInst(Function* f, const std::vector<Value*>& args, const std::string& n)
     : Instruction(f->getType(), "call", n), func(f), args(args) {}
 
 void CallInst::print(std::ostream& os) const {
-    // %call = call i32 @foo(i32 %0, i32 %1)
     if (type->typeID != Type::VoidTyID) {
         os << name << " = ";
     }

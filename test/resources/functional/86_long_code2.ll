@@ -7,7 +7,7 @@ define i32 @main() {
 entry:
   %0 = getelementptr [5 x [20000 x i32]], [5 x [20000 x i32]]* @a, i32 0, i32 4, i32 19999
   store i32 1, i32* %0, align 4
-  %ans = alloca i32, align 4
+  %ans_0 = alloca i32, align 4
   %1 = mul i32 2, 2
   %2 = sub i32 20000, 1
   %3 = getelementptr [5 x [20000 x i32]], [5 x [20000 x i32]]* @a, i32 0, i32 %1, i32 %2
@@ -20007,8 +20007,8 @@ entry:
   %19997 = getelementptr [5 x [20000 x i32]], [5 x [20000 x i32]]* @a, i32 0, i32 %19995, i32 %19996
   %19998 = load i32, i32* %19997, align 4
   %19999 = add i32 %19994, %19998
-  store i32 %19999, i32* %ans, align 4
-  %20000 = load i32, i32* %ans, align 4
+  store i32 %19999, i32* %ans_0, align 4
+  %20000 = load i32, i32* %ans_0, align 4
   ret i32 %20000
 }
 

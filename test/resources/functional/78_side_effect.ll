@@ -6,13 +6,13 @@ source_filename = "moudle"
 
 define i32 @inc_a() {
 entry:
-  %b = alloca i32, align 4
+  %b_0 = alloca i32, align 4
   %0 = load i32, i32* @a, align 4
-  store i32 %0, i32* %b, align 4
-  %1 = load i32, i32* %b, align 4
+  store i32 %0, i32* %b_0, align 4
+  %1 = load i32, i32* %b_0, align 4
   %2 = add i32 %1, 1
-  store i32 %2, i32* %b, align 4
-  %3 = load i32, i32* %b, align 4
+  store i32 %2, i32* %b_0, align 4
+  %3 = load i32, i32* %b_0, align 4
   store i32 %3, i32* @a, align 4
   %4 = load i32, i32* @a, align 4
   ret i32 %4
@@ -20,69 +20,73 @@ entry:
 
 define i32 @main() {
 entry:
-  %k = alloca i32, align 4
-  store i32 5, i32* %k, align 4
+  %k_1 = alloca i32, align 4
+  store i32 5, i32* %k_1, align 4
   br label %w_c0
 w_c0:
-  %0 = load i32, i32* %k, align 4
+  %0 = load i32, i32* %k_1, align 4
   %1 = icmp sge i32 %0, 0
   br i1 %1, label %w_b0, label %w_n0
 w_b0:
   %2 = call i32 @inc_a()
-  %3 = call i32 @inc_a()
-  %4 = icmp ne i32 %2, 0
-  %5 = icmp ne i32 %3, 0
-  %6 = and i1 %4, %5
-  %7 = call i32 @inc_a()
-  %8 = icmp ne i32 %7, 0
-  %9 = and i1 %6, %8
-  br i1 %9, label %if_t1, label %if_n1
+  %3 = icmp ne i32 %2, 0
+  br i1 %3, label %and_next_3, label %if_n1
+and_next_3:
+  %4 = call i32 @inc_a()
+  %5 = icmp ne i32 %4, 0
+  br i1 %5, label %and_next_2, label %if_n1
+and_next_2:
+  %6 = call i32 @inc_a()
+  %7 = icmp ne i32 %6, 0
+  br i1 %7, label %if_t1, label %if_n1
 if_t1:
-  %10 = load i32, i32* @a, align 4
-  call void @putint(i32 %10)
+  %8 = load i32, i32* @a, align 4
+  call void @putint(i32 %8)
   call void @putch(i32 32)
-  %13 = load i32, i32* @b, align 4
-  call void @putint(i32 %13)
+  %9 = load i32, i32* @b, align 4
+  call void @putint(i32 %9)
   call void @putch(i32 10)
   br label %if_n1
 if_n1:
-  %16 = call i32 @inc_a()
-  %17 = icmp slt i32 %16, 14
-  %18 = call i32 @inc_a()
-  %19 = call i32 @inc_a()
-  %20 = call i32 @inc_a()
-  %21 = sub i32 %19, %20
-  %22 = add i32 %21, 1
-  %23 = icmp ne i32 %18, 0
-  %24 = icmp ne i32 %22, 0
-  %25 = and i1 %23, %24
-  %26 = or i1 %17, %25
-  br i1 %26, label %if_t2, label %if_f2
-if_t2:
-  %27 = load i32, i32* @a, align 4
-  call void @putint(i32 %27)
+  %10 = call i32 @inc_a()
+  %11 = icmp slt i32 %10, 14
+  br i1 %11, label %if_t4, label %or_next_5
+or_next_5:
+  %12 = call i32 @inc_a()
+  %13 = icmp ne i32 %12, 0
+  br i1 %13, label %and_next_6, label %if_f4
+and_next_6:
+  %14 = call i32 @inc_a()
+  %15 = call i32 @inc_a()
+  %16 = sub i32 %14, %15
+  %17 = add i32 %16, 1
+  %18 = icmp ne i32 %17, 0
+  br i1 %18, label %if_t4, label %if_f4
+if_t4:
+  %19 = load i32, i32* @a, align 4
+  call void @putint(i32 %19)
   call void @putch(i32 10)
-  %30 = load i32, i32* @b, align 4
-  %31 = mul i32 %30, 2
-  store i32 %31, i32* @b, align 4
-  br label %if_n2
-if_f2:
-  %32 = call i32 @inc_a()
-  br label %if_n2
-if_n2:
-  %33 = load i32, i32* %k, align 4
-  %34 = sub i32 %33, 1
-  store i32 %34, i32* %k, align 4
+  %20 = load i32, i32* @b, align 4
+  %21 = mul i32 %20, 2
+  store i32 %21, i32* @b, align 4
+  br label %if_n4
+if_f4:
+  %22 = call i32 @inc_a()
+  br label %if_n4
+if_n4:
+  %23 = load i32, i32* %k_1, align 4
+  %24 = sub i32 %23, 1
+  store i32 %24, i32* %k_1, align 4
   br label %w_c0
 w_n0:
-  %35 = load i32, i32* @a, align 4
-  call void @putint(i32 %35)
+  %25 = load i32, i32* @a, align 4
+  call void @putint(i32 %25)
   call void @putch(i32 32)
-  %38 = load i32, i32* @b, align 4
-  call void @putint(i32 %38)
+  %26 = load i32, i32* @b, align 4
+  call void @putint(i32 %26)
   call void @putch(i32 10)
-  %41 = load i32, i32* @a, align 4
-  ret i32 %41
+  %27 = load i32, i32* @a, align 4
+  ret i32 %27
 }
 
 declare void @putint(i32)

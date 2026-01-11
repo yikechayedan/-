@@ -10,6 +10,7 @@
 std::string new_reg_name();
 void reset_name_count();
 std::string new_label_name();
+std::string new_var_suffix();
 
 // --- I. Type System ---
 class Type {
@@ -149,20 +150,12 @@ public:
         : Value(Type::getPointerTy(t), "@" + n), initVal(init) {}
     
     void print(std::ostream& os) const override {
-        // @g = global i32 10, align 4
-        os << name << " = global " << type->containedType->toIRString() << " ";
+        // @g = global ...
+        os << name << " = global ";
         if (initVal) {
-             if (ConstantInt* ci = dynamic_cast<ConstantInt*>(initVal)) {
-                 os << ci->getValue();
-             } else if (ConstantArray* ca = dynamic_cast<ConstantArray*>(initVal)) {
-                 os << ca->toIRString();
-             } else {
-                 // For now fallback to zeroinitializer if not int/array
-                 // (e.g. if initVal is nullptr, handled below)
-                 os << "zeroinitializer"; 
-             }
+             os << initVal->toIRString();
         } else {
-            os << "zeroinitializer";
+            os << type->containedType->toIRString() << " zeroinitializer";
         }
         os << ", align 4";
     }
@@ -300,6 +293,14 @@ private:
     Value* src;
 public:
     ZExtInst(Value* v, Type* targetTy, const std::string& n);
+    void print(std::ostream& os) const override;
+};
+
+class PtrToIntInst : public Instruction {
+private:
+    Value* src;
+public:
+    PtrToIntInst(Value* v, Type* targetTy, const std::string& n);
     void print(std::ostream& os) const override;
 };
 

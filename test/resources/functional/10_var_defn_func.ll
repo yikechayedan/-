@@ -8,10 +8,10 @@ entry:
 
 define i32 @main() {
 entry:
-  %a = alloca i32, align 4
+  %a_0 = alloca i32, align 4
   %0 = call i32 @defn()
-  store i32 %0, i32* %a, align 4
-  %1 = load i32, i32* %a, align 4
+  store i32 %0, i32* %a_0, align 4
+  %1 = load i32, i32* %a_0, align 4
   ret i32 %1
 }
 

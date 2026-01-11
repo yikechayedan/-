@@ -9,28 +9,28 @@ source_filename = "moudle"
 
 define void @read_program() {
 entry:
-  %i = alloca i32, align 4
-  store i32 0, i32* %i, align 4
-  %len = alloca i32, align 4
+  %i_0 = alloca i32, align 4
+  store i32 0, i32* %i_0, align 4
+  %len_1 = alloca i32, align 4
   %0 = call i32 @getint()
-  store i32 %0, i32* %len, align 4
+  store i32 %0, i32* %len_1, align 4
   br label %w_c0
 w_c0:
-  %1 = load i32, i32* %i, align 4
-  %2 = load i32, i32* %len, align 4
+  %1 = load i32, i32* %i_0, align 4
+  %2 = load i32, i32* %len_1, align 4
   %3 = icmp slt i32 %1, %2
   br i1 %3, label %w_b0, label %w_n0
 w_b0:
-  %4 = load i32, i32* %i, align 4
+  %4 = load i32, i32* %i_0, align 4
   %5 = getelementptr [0 x i32], [0 x i32]* @program, i32 0, i32 %4
   %6 = call i32 @getch()
   store i32 %6, i32* %5, align 4
-  %7 = load i32, i32* %i, align 4
+  %7 = load i32, i32* %i_0, align 4
   %8 = add i32 %7, 1
-  store i32 %8, i32* %i, align 4
+  store i32 %8, i32* %i_0, align 4
   br label %w_c0
 w_n0:
-  %9 = load i32, i32* %i, align 4
+  %9 = load i32, i32* %i_0, align 4
   %10 = getelementptr [0 x i32], [0 x i32]* @program, i32 0, i32 %9
   store i32 0, i32* %10, align 4
   ret void
@@ -42,132 +42,137 @@ declare i32 @getch()
 
 define void @interpret(i32* %arg0) {
 entry:
-  %input = alloca i32*, align 4
-  store i32* %arg0, i32** %input, align 4
-  %cur_char = alloca i32, align 4
-  %loop = alloca i32, align 4
-  %i = alloca i32, align 4
-  store i32 0, i32* %i, align 4
+  %input_2 = alloca i32*, align 4
+  store i32* %arg0, i32** %input_2, align 4
+  %cur_char_3 = alloca i32, align 4
+  %loop_4 = alloca i32, align 4
+  %i_5 = alloca i32, align 4
+  store i32 0, i32* %i_5, align 4
   br label %w_c0
 w_c0:
-  %0 = load i32, i32* %i, align 4
-  %1 = getelementptr i32*, i32** %input, i32 %0
-  %2 = load i32*, i32** %1, align 4
-  br i1 %2, label %w_b0, label %w_n0
+  %0 = load i32*, i32** %input_2, align 4
+  %1 = load i32, i32* %i_5, align 4
+  %2 = getelementptr i32, i32* %0, i32 %1
+  %3 = load i32, i32* %2, align 4
+  %4 = icmp ne i32 %3, 0
+  br i1 %4, label %w_b0, label %w_n0
 w_b0:
-  %3 = load i32, i32* %i, align 4
-  %4 = getelementptr i32*, i32** %input, i32 %3
-  %5 = load i32*, i32** %4, align 4
-  store i32* %5, i32* %cur_char, align 4
-  %6 = load i32, i32* %cur_char, align 4
-  %7 = icmp eq i32 %6, 62
-  br i1 %7, label %if_t1, label %if_f1
+  %5 = load i32*, i32** %input_2, align 4
+  %6 = load i32, i32* %i_5, align 4
+  %7 = getelementptr i32, i32* %5, i32 %6
+  %8 = load i32, i32* %7, align 4
+  store i32 %8, i32* %cur_char_3, align 4
+  %9 = load i32, i32* %cur_char_3, align 4
+  %10 = icmp eq i32 %9, 62
+  br i1 %10, label %if_t1, label %if_f1
 if_t1:
-  %8 = load i32, i32* @ptr, align 4
-  %9 = add i32 %8, 1
-  store i32 %9, i32* @ptr, align 4
+  %11 = load i32, i32* @ptr, align 4
+  %12 = add i32 %11, 1
+  store i32 %12, i32* @ptr, align 4
   br label %if_n1
 if_f1:
-  %10 = load i32, i32* %cur_char, align 4
-  %11 = icmp eq i32 %10, 60
-  br i1 %11, label %if_t2, label %if_f2
+  %13 = load i32, i32* %cur_char_3, align 4
+  %14 = icmp eq i32 %13, 60
+  br i1 %14, label %if_t2, label %if_f2
 if_t2:
-  %12 = load i32, i32* @ptr, align 4
-  %13 = sub i32 %12, 1
-  store i32 %13, i32* @ptr, align 4
+  %15 = load i32, i32* @ptr, align 4
+  %16 = sub i32 %15, 1
+  store i32 %16, i32* @ptr, align 4
   br label %if_n2
 if_f2:
-  %14 = load i32, i32* %cur_char, align 4
-  %15 = icmp eq i32 %14, 43
-  br i1 %15, label %if_t3, label %if_f3
+  %17 = load i32, i32* %cur_char_3, align 4
+  %18 = icmp eq i32 %17, 43
+  br i1 %18, label %if_t3, label %if_f3
 if_t3:
-  %16 = load i32, i32* @ptr, align 4
-  %17 = getelementptr [0 x i32], [0 x i32]* @tape, i32 0, i32 %16
-  %18 = load i32, i32* @ptr, align 4
-  %19 = getelementptr [0 x i32], [0 x i32]* @tape, i32 0, i32 %18
-  %20 = load i32, i32* %19, align 4
-  %21 = add i32 %20, 1
-  store i32 %21, i32* %17, align 4
+  %19 = load i32, i32* @ptr, align 4
+  %20 = getelementptr [0 x i32], [0 x i32]* @tape, i32 0, i32 %19
+  %21 = load i32, i32* @ptr, align 4
+  %22 = getelementptr [0 x i32], [0 x i32]* @tape, i32 0, i32 %21
+  %23 = load i32, i32* %22, align 4
+  %24 = add i32 %23, 1
+  store i32 %24, i32* %20, align 4
   br label %if_n3
 if_f3:
-  %22 = load i32, i32* %cur_char, align 4
-  %23 = icmp eq i32 %22, 45
-  br i1 %23, label %if_t4, label %if_f4
+  %25 = load i32, i32* %cur_char_3, align 4
+  %26 = icmp eq i32 %25, 45
+  br i1 %26, label %if_t4, label %if_f4
 if_t4:
-  %24 = load i32, i32* @ptr, align 4
-  %25 = getelementptr [0 x i32], [0 x i32]* @tape, i32 0, i32 %24
-  %26 = load i32, i32* @ptr, align 4
-  %27 = getelementptr [0 x i32], [0 x i32]* @tape, i32 0, i32 %26
-  %28 = load i32, i32* %27, align 4
-  %29 = sub i32 %28, 1
-  store i32 %29, i32* %25, align 4
+  %27 = load i32, i32* @ptr, align 4
+  %28 = getelementptr [0 x i32], [0 x i32]* @tape, i32 0, i32 %27
+  %29 = load i32, i32* @ptr, align 4
+  %30 = getelementptr [0 x i32], [0 x i32]* @tape, i32 0, i32 %29
+  %31 = load i32, i32* %30, align 4
+  %32 = sub i32 %31, 1
+  store i32 %32, i32* %28, align 4
   br label %if_n4
 if_f4:
-  %30 = load i32, i32* %cur_char, align 4
-  %31 = icmp eq i32 %30, 46
-  br i1 %31, label %if_t5, label %if_f5
+  %33 = load i32, i32* %cur_char_3, align 4
+  %34 = icmp eq i32 %33, 46
+  br i1 %34, label %if_t5, label %if_f5
 if_t5:
-  %32 = load i32, i32* @ptr, align 4
-  %33 = getelementptr [0 x i32], [0 x i32]* @tape, i32 0, i32 %32
-  %34 = load i32, i32* %33, align 4
-  call void @putch(i32 %34)
+  %35 = load i32, i32* @ptr, align 4
+  %36 = getelementptr [0 x i32], [0 x i32]* @tape, i32 0, i32 %35
+  %37 = load i32, i32* %36, align 4
+  call void @putch(i32 %37)
   br label %if_n5
 if_f5:
-  %36 = load i32, i32* %cur_char, align 4
-  %37 = icmp eq i32 %36, 44
-  br i1 %37, label %if_t6, label %if_f6
+  %38 = load i32, i32* %cur_char_3, align 4
+  %39 = icmp eq i32 %38, 44
+  br i1 %39, label %if_t6, label %if_f6
 if_t6:
-  %38 = load i32, i32* @ptr, align 4
-  %39 = getelementptr [0 x i32], [0 x i32]* @tape, i32 0, i32 %38
-  %40 = call i32 @getch()
-  store i32 %40, i32* %39, align 4
+  %40 = load i32, i32* @ptr, align 4
+  %41 = getelementptr [0 x i32], [0 x i32]* @tape, i32 0, i32 %40
+  %42 = call i32 @getch()
+  store i32 %42, i32* %41, align 4
   br label %if_n6
 if_f6:
-  %41 = load i32, i32* %cur_char, align 4
-  %42 = icmp eq i32 %41, 93
-  %43 = load i32, i32* @ptr, align 4
-  %44 = getelementptr [0 x i32], [0 x i32]* @tape, i32 0, i32 %43
-  %45 = load i32, i32* %44, align 4
-  %46 = icmp ne i32 %45, 0
-  %47 = and i1 %42, %46
-  br i1 %47, label %if_t7, label %if_n7
+  %43 = load i32, i32* %cur_char_3, align 4
+  %44 = icmp eq i32 %43, 93
+  br i1 %44, label %and_next_8, label %if_n7
+and_next_8:
+  %45 = load i32, i32* @ptr, align 4
+  %46 = getelementptr [0 x i32], [0 x i32]* @tape, i32 0, i32 %45
+  %47 = load i32, i32* %46, align 4
+  %48 = icmp ne i32 %47, 0
+  br i1 %48, label %if_t7, label %if_n7
 if_t7:
-  store i32 1, i32* %loop, align 4
-  br label %w_c8
-w_c8:
-  %48 = load i32, i32* %loop, align 4
-  %49 = icmp sgt i32 %48, 0
-  br i1 %49, label %w_b8, label %w_n8
-w_b8:
-  %50 = load i32, i32* %i, align 4
-  %51 = sub i32 %50, 1
-  store i32 %51, i32* %i, align 4
-  %52 = load i32, i32* %i, align 4
-  %53 = getelementptr i32*, i32** %input, i32 %52
-  %54 = load i32*, i32** %53, align 4
-  store i32* %54, i32* %cur_char, align 4
-  %55 = load i32, i32* %cur_char, align 4
-  %56 = icmp eq i32 %55, 91
-  br i1 %56, label %if_t9, label %if_f9
-if_t9:
-  %57 = load i32, i32* %loop, align 4
-  %58 = sub i32 %57, 1
-  store i32 %58, i32* %loop, align 4
-  br label %if_n9
-if_f9:
-  %59 = load i32, i32* %cur_char, align 4
-  %60 = icmp eq i32 %59, 93
-  br i1 %60, label %if_t10, label %if_n10
+  store i32 1, i32* %loop_4, align 4
+  br label %w_c9
+w_c9:
+  %49 = load i32, i32* %loop_4, align 4
+  %50 = icmp sgt i32 %49, 0
+  br i1 %50, label %w_b9, label %w_n9
+w_b9:
+  %51 = load i32, i32* %i_5, align 4
+  %52 = sub i32 %51, 1
+  store i32 %52, i32* %i_5, align 4
+  %53 = load i32*, i32** %input_2, align 4
+  %54 = load i32, i32* %i_5, align 4
+  %55 = getelementptr i32, i32* %53, i32 %54
+  %56 = load i32, i32* %55, align 4
+  store i32 %56, i32* %cur_char_3, align 4
+  %57 = load i32, i32* %cur_char_3, align 4
+  %58 = icmp eq i32 %57, 91
+  br i1 %58, label %if_t10, label %if_f10
 if_t10:
-  %61 = load i32, i32* %loop, align 4
-  %62 = add i32 %61, 1
-  store i32 %62, i32* %loop, align 4
+  %59 = load i32, i32* %loop_4, align 4
+  %60 = sub i32 %59, 1
+  store i32 %60, i32* %loop_4, align 4
+  br label %if_n10
+if_f10:
+  %61 = load i32, i32* %cur_char_3, align 4
+  %62 = icmp eq i32 %61, 93
+  br i1 %62, label %if_t11, label %if_n11
+if_t11:
+  %63 = load i32, i32* %loop_4, align 4
+  %64 = add i32 %63, 1
+  store i32 %64, i32* %loop_4, align 4
+  br label %if_n11
+if_n11:
   br label %if_n10
 if_n10:
-  br label %if_n9
-if_n9:
-  br label %w_c8
-w_n8:
+  br label %w_c9
+w_n9:
   br label %if_n7
 if_n7:
   br label %if_n6
@@ -182,9 +187,9 @@ if_n3:
 if_n2:
   br label %if_n1
 if_n1:
-  %63 = load i32, i32* %i, align 4
-  %64 = add i32 %63, 1
-  store i32 %64, i32* %i, align 4
+  %65 = load i32, i32* %i_5, align 4
+  %66 = add i32 %65, 1
+  store i32 %66, i32* %i_5, align 4
   br label %w_c0
 w_n0:
   ret void
@@ -195,8 +200,8 @@ declare void @putch(i32)
 define i32 @main() {
 entry:
   call void @read_program()
-  %1 = getelementptr [0 x i32], [0 x i32]* @program, i32 0, i32 0
-  call void @interpret(i32* %1)
+  %0 = getelementptr [0 x i32], [0 x i32]* @program, i32 0, i32 0
+  call void @interpret(i32* %0)
   ret i32 0
 }
 

@@ -10,6 +10,7 @@ struct SymbolEntry {
     Type* type;
     Value* value; // 存储指向变量的指针 Value* (AllocaInst)
     bool isConst;
+    int constValue; // For scalar constants
 };
 
 class IRGenerator : public SysYParserBaseVisitor {
@@ -37,13 +38,19 @@ private:
     
     // 数组初始化辅助
     void flattenInitList(SysYParser::InitValContext* ctx, Type* type, std::vector<Value*>& flatList);
-    void flattenConstInitList(SysYParser::ConstInitValContext* ctx, Type* type, std::vector<Value*>& flatList);
     void flattenInitListToConstants(SysYParser::InitValContext* ctx, Type* type, std::vector<Value*>& flatList);
+    void flattenConstInitList(SysYParser::ConstInitValContext* ctx, Type* type, std::vector<Value*>& flatList);
     Value* getZero(Type* ty);
 
     // 类型转换辅助
     Value* ensureInt32(Value* v);
     Value* ensureInt1(Value* v);
+    
+    // 逻辑控制流辅助
+    void compileCond(SysYParser::CondContext* ctx, BasicBlock* trueBB, BasicBlock* falseBB);
+    
+    // 数组初始化辅助
+    void initializeArrayWithZero(Value* basePtr, int size, Type* elemTy);
 
 public:
     IRGenerator();

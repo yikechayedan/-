@@ -5,59 +5,65 @@ source_filename = "moudle"
 
 define i32 @insertsort(i32* %arg0) {
 entry:
-  %a = alloca i32*, align 4
-  store i32* %arg0, i32** %a, align 4
-  %i = alloca i32, align 4
-  store i32 1, i32* %i, align 4
+  %a_0 = alloca i32*, align 4
+  store i32* %arg0, i32** %a_0, align 4
+  %i_1 = alloca i32, align 4
+  store i32 1, i32* %i_1, align 4
   br label %w_c0
 w_c0:
-  %0 = load i32, i32* %i, align 4
+  %0 = load i32, i32* %i_1, align 4
   %1 = load i32, i32* @n, align 4
   %2 = icmp slt i32 %0, %1
   br i1 %2, label %w_b0, label %w_n0
 w_b0:
-  %temp = alloca i32, align 4
-  %3 = load i32, i32* %i, align 4
-  %4 = getelementptr i32*, i32** %a, i32 %3
-  %5 = load i32*, i32** %4, align 4
-  store i32* %5, i32* %temp, align 4
-  %j = alloca i32, align 4
-  %6 = load i32, i32* %i, align 4
-  %7 = sub i32 %6, 1
-  store i32 %7, i32* %j, align 4
+  %temp_2 = alloca i32, align 4
+  %3 = load i32*, i32** %a_0, align 4
+  %4 = load i32, i32* %i_1, align 4
+  %5 = getelementptr i32, i32* %3, i32 %4
+  %6 = load i32, i32* %5, align 4
+  store i32 %6, i32* %temp_2, align 4
+  %j_3 = alloca i32, align 4
+  %7 = load i32, i32* %i_1, align 4
+  %8 = sub i32 %7, 1
+  store i32 %8, i32* %j_3, align 4
   br label %w_c1
 w_c1:
-  %8 = load i32, i32* %j, align 4
-  %9 = sub i32 0, 1
-  %10 = icmp sgt i32 %8, %9
-  %11 = load i32, i32* %temp, align 4
-  %12 = load i32, i32* %j, align 4
-  %13 = getelementptr i32*, i32** %a, i32 %12
-  %14 = load i32*, i32** %13, align 4
-  %15 = icmp slt i32 %11, %14
-  %16 = and i1 %10, %15
-  br i1 %16, label %w_b1, label %w_n1
+  %9 = load i32, i32* %j_3, align 4
+  %10 = sub i32 0, 1
+  %11 = icmp sgt i32 %9, %10
+  br i1 %11, label %and_next_2, label %w_n1
+and_next_2:
+  %12 = load i32, i32* %temp_2, align 4
+  %13 = load i32*, i32** %a_0, align 4
+  %14 = load i32, i32* %j_3, align 4
+  %15 = getelementptr i32, i32* %13, i32 %14
+  %16 = load i32, i32* %15, align 4
+  %17 = icmp slt i32 %12, %16
+  br i1 %17, label %w_b1, label %w_n1
 w_b1:
-  %17 = load i32, i32* %j, align 4
-  %18 = add i32 %17, 1
-  %19 = getelementptr i32*, i32** %a, i32 %18
-  %20 = load i32, i32* %j, align 4
-  %21 = getelementptr i32*, i32** %a, i32 %20
-  %22 = load i32*, i32** %21, align 4
-  store i32* %22, i32** %19, align 4
-  %23 = load i32, i32* %j, align 4
-  %24 = sub i32 %23, 1
-  store i32 %24, i32* %j, align 4
+  %18 = load i32*, i32** %a_0, align 4
+  %19 = load i32, i32* %j_3, align 4
+  %20 = add i32 %19, 1
+  %21 = getelementptr i32, i32* %18, i32 %20
+  %22 = load i32*, i32** %a_0, align 4
+  %23 = load i32, i32* %j_3, align 4
+  %24 = getelementptr i32, i32* %22, i32 %23
+  %25 = load i32, i32* %24, align 4
+  store i32 %25, i32* %21, align 4
+  %26 = load i32, i32* %j_3, align 4
+  %27 = sub i32 %26, 1
+  store i32 %27, i32* %j_3, align 4
   br label %w_c1
 w_n1:
-  %25 = load i32, i32* %j, align 4
-  %26 = add i32 %25, 1
-  %27 = getelementptr i32*, i32** %a, i32 %26
-  %28 = load i32, i32* %temp, align 4
-  store i32 %28, i32** %27, align 4
-  %29 = load i32, i32* %i, align 4
+  %28 = load i32*, i32** %a_0, align 4
+  %29 = load i32, i32* %j_3, align 4
   %30 = add i32 %29, 1
-  store i32 %30, i32* %i, align 4
+  %31 = getelementptr i32, i32* %28, i32 %30
+  %32 = load i32, i32* %temp_2, align 4
+  store i32 %32, i32* %31, align 4
+  %33 = load i32, i32* %i_1, align 4
+  %34 = add i32 %33, 1
+  store i32 %34, i32* %i_1, align 4
   br label %w_c0
 w_n0:
   ret i32 0
@@ -66,51 +72,51 @@ w_n0:
 define i32 @main() {
 entry:
   store i32 10, i32* @n, align 4
-  %a = alloca [10 x i32], align 4
-  %0 = getelementptr [10 x i32], [10 x i32]* %a, i32 0, i32 0
+  %a_4 = alloca [10 x i32], align 4
+  %0 = getelementptr [10 x i32], [10 x i32]* %a_4, i32 0, i32 0
   store i32 4, i32* %0, align 4
-  %1 = getelementptr [10 x i32], [10 x i32]* %a, i32 0, i32 1
+  %1 = getelementptr [10 x i32], [10 x i32]* %a_4, i32 0, i32 1
   store i32 3, i32* %1, align 4
-  %2 = getelementptr [10 x i32], [10 x i32]* %a, i32 0, i32 2
+  %2 = getelementptr [10 x i32], [10 x i32]* %a_4, i32 0, i32 2
   store i32 9, i32* %2, align 4
-  %3 = getelementptr [10 x i32], [10 x i32]* %a, i32 0, i32 3
+  %3 = getelementptr [10 x i32], [10 x i32]* %a_4, i32 0, i32 3
   store i32 2, i32* %3, align 4
-  %4 = getelementptr [10 x i32], [10 x i32]* %a, i32 0, i32 4
+  %4 = getelementptr [10 x i32], [10 x i32]* %a_4, i32 0, i32 4
   store i32 0, i32* %4, align 4
-  %5 = getelementptr [10 x i32], [10 x i32]* %a, i32 0, i32 5
+  %5 = getelementptr [10 x i32], [10 x i32]* %a_4, i32 0, i32 5
   store i32 1, i32* %5, align 4
-  %6 = getelementptr [10 x i32], [10 x i32]* %a, i32 0, i32 6
+  %6 = getelementptr [10 x i32], [10 x i32]* %a_4, i32 0, i32 6
   store i32 6, i32* %6, align 4
-  %7 = getelementptr [10 x i32], [10 x i32]* %a, i32 0, i32 7
+  %7 = getelementptr [10 x i32], [10 x i32]* %a_4, i32 0, i32 7
   store i32 5, i32* %7, align 4
-  %8 = getelementptr [10 x i32], [10 x i32]* %a, i32 0, i32 8
+  %8 = getelementptr [10 x i32], [10 x i32]* %a_4, i32 0, i32 8
   store i32 7, i32* %8, align 4
-  %9 = getelementptr [10 x i32], [10 x i32]* %a, i32 0, i32 9
+  %9 = getelementptr [10 x i32], [10 x i32]* %a_4, i32 0, i32 9
   store i32 8, i32* %9, align 4
-  %i = alloca i32, align 4
-  %10 = getelementptr [10 x i32], [10 x i32]* %a, i32 0, i32 0
+  %i_5 = alloca i32, align 4
+  %10 = getelementptr [10 x i32], [10 x i32]* %a_4, i32 0, i32 0
   %11 = call i32 @insertsort(i32* %10)
-  store i32 %11, i32* %i, align 4
+  store i32 %11, i32* %i_5, align 4
   br label %w_c0
 w_c0:
-  %12 = load i32, i32* %i, align 4
+  %12 = load i32, i32* %i_5, align 4
   %13 = load i32, i32* @n, align 4
   %14 = icmp slt i32 %12, %13
   br i1 %14, label %w_b0, label %w_n0
 w_b0:
-  %tmp = alloca i32, align 4
-  %15 = load i32, i32* %i, align 4
-  %16 = getelementptr [10 x i32], [10 x i32]* %a, i32 0, i32 %15
+  %tmp_6 = alloca i32, align 4
+  %15 = load i32, i32* %i_5, align 4
+  %16 = getelementptr [10 x i32], [10 x i32]* %a_4, i32 0, i32 %15
   %17 = load i32, i32* %16, align 4
-  store i32 %17, i32* %tmp, align 4
-  %18 = load i32, i32* %tmp, align 4
+  store i32 %17, i32* %tmp_6, align 4
+  %18 = load i32, i32* %tmp_6, align 4
   call void @putint(i32 %18)
-  store i32 10, i32* %tmp, align 4
-  %20 = load i32, i32* %tmp, align 4
-  call void @putch(i32 %20)
-  %22 = load i32, i32* %i, align 4
-  %23 = add i32 %22, 1
-  store i32 %23, i32* %i, align 4
+  store i32 10, i32* %tmp_6, align 4
+  %19 = load i32, i32* %tmp_6, align 4
+  call void @putch(i32 %19)
+  %20 = load i32, i32* %i_5, align 4
+  %21 = add i32 %20, 1
+  store i32 %21, i32* %i_5, align 4
   br label %w_c0
 w_n0:
   ret i32 0

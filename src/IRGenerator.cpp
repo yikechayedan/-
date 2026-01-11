@@ -23,6 +23,10 @@ Value* IRGenerator::ensureInt32(Value* v) {
         ZExtInst* zext = new ZExtInst(v, Type::getIntegerTy(), new_reg_name());
         addInstruction(zext); return zext;
     }
+    if (v->getType()->typeID == Type::PointerTyID) {
+        PtrToIntInst* p2i = new PtrToIntInst(v, Type::getIntegerTy(), new_reg_name());
+        addInstruction(p2i); return p2i;
+    }
     return v;
 }
 
@@ -31,6 +35,55 @@ Value* IRGenerator::ensureInt1(Value* v) {
     if (v->getType()->typeID == Type::IntegerTyID) {
         ICmpInst* cmp = new ICmpInst(ICmpInst::NE, v, new ConstantInt(0), new_reg_name());
         addInstruction(cmp); return cmp;
+    }
+    if (v->getType()->typeID == Type::PointerTyID) {
+        // ptr != null
+        // We need a null constant of the same pointer type? 
+        // Or just cast to int? 
+        // Best is icmp ne ptr, null.
+        // But I don't have Null constant class.
+        // Hack: Use ConstantInt(0) and let LLVM/Assembly handle it? 
+        // No, type mismatch. 
+        // Let's add a simple null value or assume 0 works if we treat it as int?
+        // NO.
+        // Use 'ptrtoint'?
+        // Or create a ConstantPointerNull?
+        // For now, let's use a zero-init of that type if I can.
+        // Simpler: ptrtoint to i32, then cmp ne 0.
+        // This works for 32-bit pointers.
+        // Assuming 32-bit.
+        // Actually, I don't have PtrToIntInst class yet.
+        // Let's add it? Or cheat.
+        // Cheat: compare with `null` string?
+        // My ICmpInst takes Values.
+        // I can make a `ConstantPointerNull` class.
+        // OR: `ptrtoint` is a conversion instruction.
+        // I'll try to add PtrToInt or handle it in `ensureInt1` via a dedicated check.
+        // Let's try adding PtrToInt support quickly?
+        // No, let's try `icmp ne ptr null` by creating a dummy Value that prints "null".
+        // I will create a `NullValue` class inside this method or reuse Value.
+        
+        // Let's use `getZero` for null?
+        // `getZero` returns `ConstantInt(0)` or `ConstantArray`.
+        // Pointer null is `null` keyword in LLVM.
+        // Let's modify `getZero` or make a `ConstantNull`.
+        
+        // Quickest fix:
+        // Assume `icmp ne` works with `i32 0` if I cast it? No.
+        
+        // I'll implement `ConstantNull` in IR.h/cpp? Too much context switch.
+        // I'll emit `icmp ne` with a special value that prints `null`.
+        
+        class ConstantNull : public Value {
+        public:
+            ConstantNull(Type* t) : Value(t, "null") {}
+            void print(std::ostream& os) const override {}
+            std::string toIRString() const override { return type->toIRString() + " null"; }
+        };
+        
+        ICmpInst* cmp = new ICmpInst(ICmpInst::NE, v, new ConstantNull(v->getType()), new_reg_name());
+        addInstruction(cmp);
+        return cmp;
     }
     return v;
 }
@@ -42,6 +95,12 @@ int IRGenerator::computeConstValue(SysYParser::ExpContext *ctx) {
         if (s.size() > 2 && s[0] == '0' && (s[1] == 'x' || s[1] == 'X')) return std::stoi(s, nullptr, 16);
         if (s.size() > 1 && s[0] == '0') return std::stoi(s, nullptr, 8);
         return std::stoi(s);
+    }
+    if (ctx->lVal()) {
+        std::string name = ctx->lVal()->IDENT()->getText();
+        SymbolEntry* entry = lookupSymbol(name);
+        if (entry && entry->isConst) return entry->constValue;
+        return 0;
     }
     if (ctx->unaryOp()) {
         int val = computeConstValue(ctx->exp(0));
@@ -160,7 +219,7 @@ std::any IRGenerator::visitConstDef(SysYParser::ConstDefContext *ctx) {
         GlobalVariable* g = new GlobalVariable(ty, name, init);
         module->addGlobalDeclaration(g); scopeStack.back()[name] = {ty, g, true};
     } else {
-        AllocaInst* a = new AllocaInst(ty, name); addInstruction(a);
+        AllocaInst* a = new AllocaInst(ty, name + "_" + new_var_suffix()); addInstruction(a);
         scopeStack.back()[name] = {ty, a, true};
         if (dims.empty()) { addInstruction(new StoreInst(flat[0], a)); }
         else {
@@ -187,6 +246,74 @@ std::any IRGenerator::visitVarDecl(SysYParser::VarDeclContext *ctx) {
 
 std::any IRGenerator::visitInitVal(SysYParser::InitValContext *ctx) { return nullptr; }
 
+// Helper to init array with zero loop
+void IRGenerator::initializeArrayWithZero(Value* basePtr, int size, Type* elemTy) {
+    // i = 0
+    AllocaInst* iVar = new AllocaInst(Type::getIntegerTy(), "init_i_" + new_var_suffix());
+    addInstruction(iVar);
+    addInstruction(new StoreInst(new ConstantInt(0), iVar));
+    
+    // Loop labels
+    std::string suffix = new_label_name();
+    BasicBlock* condBB = new BasicBlock("init_cond_" + suffix);
+    BasicBlock* bodyBB = new BasicBlock("init_body_" + suffix);
+    BasicBlock* endBB = new BasicBlock("init_end_" + suffix);
+    
+    addInstruction(new BranchInst(condBB));
+    
+    // Cond: i < size
+    currentFunction->addBasicBlock(condBB); currentBB = condBB;
+    LoadInst* iVal = new LoadInst(iVar, iVar, new_reg_name()); addInstruction(iVal);
+    ICmpInst* cmp = new ICmpInst(ICmpInst::LT, iVal, new ConstantInt(size), new_reg_name()); addInstruction(cmp);
+    addInstruction(new CondBranchInst(cmp, bodyBB, endBB));
+    
+    // Body: basePtr[i] = 0; i++
+    currentFunction->addBasicBlock(bodyBB); currentBB = bodyBB;
+    iVal = new LoadInst(iVar, iVar, new_reg_name()); addInstruction(iVal);
+    
+    // GEP basePtr, i. BasePtr is [N x i32]* (alloca). Need GEP 0, i.
+    // But size is total elements (flat).
+    // If basePtr is multi-dim, simple GEP 0, i works if we cast to i32*?
+    // Correct: bitcast [N x ...] to i32*.
+    // But I don't have bitcast.
+    // However, GEP can index into array.
+    // If we assume flattened init, we need flattened pointer.
+    // Let's assume 1D for now or rely on GEP 0, i working for flattened logic?
+    // GEP [4 x [2 x i32]]* %a, 0, 0, 5 -> indices 0, 0, 5? No.
+    // We need to cast to i32*.
+    // Since I lack BitCastInst, I can use GEP 0, 0, 0... to get first element ptr, then GEP i on THAT?
+    // GEP i32* %first, i32 %i.
+    // Yes.
+    
+    // Get pointer to first element (recursive 0)
+    Value* ptr = basePtr;
+    Type* t = basePtr->getType()->containedType;
+    std::vector<Value*> zeros;
+    zeros.push_back(new ConstantInt(0)); // deref
+    while (t->isArrayTy()) {
+        zeros.push_back(new ConstantInt(0));
+        t = t->containedType;
+    }
+    // Now zeros has 0, 0, ... 
+    GetElementPtrInst* firstElem = new GetElementPtrInst(ptr, zeros, new_reg_name());
+    addInstruction(firstElem);
+    
+    // Now GEP offset i
+    std::vector<Value*> offIdx = {iVal}; // iVal is index for i32*
+    GetElementPtrInst* currentElem = new GetElementPtrInst(firstElem, offIdx, new_reg_name());
+    addInstruction(currentElem);
+    
+    addInstruction(new StoreInst(new ConstantInt(0), currentElem));
+    
+    // i++
+    BinaryInst* inc = new BinaryInst("add", iVal, new ConstantInt(1), new_reg_name()); addInstruction(inc);
+    addInstruction(new StoreInst(inc, iVar));
+    addInstruction(new BranchInst(condBB));
+    
+    // End
+    currentFunction->addBasicBlock(endBB); currentBB = endBB;
+}
+
 std::any IRGenerator::visitVarDef(SysYParser::VarDefContext *ctx) {
     std::string name = ctx->IDENT()->getText();
     Type* ty = Type::getIntegerTy(); std::vector<int> dims;
@@ -201,21 +328,66 @@ std::any IRGenerator::visitVarDef(SysYParser::VarDefContext *ctx) {
         GlobalVariable* g = new GlobalVariable(ty, name, init);
         module->addGlobalDeclaration(g); scopeStack.back()[name] = {ty, g, false};
     } else {
-        AllocaInst* a = new AllocaInst(ty, name); addInstruction(a);
+        AllocaInst* a = new AllocaInst(ty, name + "_" + new_var_suffix()); addInstruction(a);
         scopeStack.back()[name] = {ty, a, false};
         if (ctx->ASSIGN()) {
-            std::vector<Value*> flat; flattenInitList(ctx->initVal(), ty, flat);
-            if (dims.empty()) { addInstruction(new StoreInst(ensureInt32(flat[0]), a)); }
-            else {
-                for (size_t i = 0; i < flat.size(); ++i) {
-                    std::vector<Value*> mIdxs = {new ConstantInt(0)}; int rem = i;
-                    for (auto it = dims.begin(); it != dims.end(); ++it) {
-                        int stride = 1; for (auto it2 = it + 1; it2 != dims.end(); ++it2) stride *= (*it2);
-                        mIdxs.push_back(new ConstantInt(rem / stride)); rem %= stride;
+            // Check if zero init optimization is possible
+            // If explicit InitVal is provided, we use it.
+            // But if it's large and mostly 0?
+            // flattening creates 1M constants.
+            // If dims not empty (array).
+            if (!dims.empty()) {
+                 // Try to detect if it's ALL zeros?
+                 // That requires flattening first.
+                 // Optimization: If {} provided, flattenInitList just fills 0.
+                 // We can check ctx->initVal()->exp().empty() and children.
+                 // If ctx->initVal() has NO children (empty braces), or recursively empty.
+                 // Just use simple heuristic: if flattened size > 100, use loop.
+                 std::vector<Value*> flat; flattenInitList(ctx->initVal(), ty, flat);
+                 if (flat.size() > 100) {
+                     // Check if all zero?
+                     // Or just store them?
+                     // If we have data, we must store data.
+                     // But if data is 0...
+                     // Let's implement full loop init? 
+                     // No, too complex to handle mixed 0 and non-0 in loop.
+                     // BUT, we can memset 0 FIRST, then store non-zero values?
+                     // Yes.
+                     int totalSize = flat.size();
+                     initializeArrayWithZero(a, totalSize, Type::getIntegerTy());
+                     // Now only store non-zero?
+                     // This reduces code size.
+                     for (size_t i = 0; i < flat.size(); ++i) {
+                         if (ConstantInt* ci = dynamic_cast<ConstantInt*>(flat[i])) {
+                             if (ci->getValue() == 0) continue;
+                         }
+                         // Store non-zero
+                         // We need GEP for index i.
+                         // Reuse the GEP logic.
+                         std::vector<Value*> mIdxs = {new ConstantInt(0)}; int rem = i;
+                         for (auto it = dims.begin(); it != dims.end(); ++it) {
+                            int stride = 1; for (auto it2 = it + 1; it2 != dims.end(); ++it2) stride *= (*it2);
+                            mIdxs.push_back(new ConstantInt(rem / stride)); rem %= stride;
+                         }
+                         GetElementPtrInst* gep = new GetElementPtrInst(a, mIdxs, new_reg_name());
+                         addInstruction(gep); addInstruction(new StoreInst(ensureInt32(flat[i]), gep));
+                     }
+                 } else {
+                     // Small array, unroll
+                     for (size_t i = 0; i < flat.size(); ++i) {
+                        std::vector<Value*> mIdxs = {new ConstantInt(0)}; int rem = i;
+                        for (auto it = dims.begin(); it != dims.end(); ++it) {
+                            int stride = 1; for (auto it2 = it + 1; it2 != dims.end(); ++it2) stride *= (*it2);
+                            mIdxs.push_back(new ConstantInt(rem / stride)); rem %= stride;
+                        }
+                        GetElementPtrInst* gep = new GetElementPtrInst(a, mIdxs, new_reg_name());
+                        addInstruction(gep); addInstruction(new StoreInst(ensureInt32(flat[i]), gep));
                     }
-                    GetElementPtrInst* gep = new GetElementPtrInst(a, mIdxs, new_reg_name());
-                    addInstruction(gep); addInstruction(new StoreInst(ensureInt32(flat[i]), gep));
-                }
+                 }
+            } else {
+                // Scalar
+                std::vector<Value*> flat; flattenInitList(ctx->initVal(), ty, flat);
+                addInstruction(new StoreInst(ensureInt32(flat[0]), a));
             }
         }
     }
@@ -244,7 +416,7 @@ std::any IRGenerator::visitFuncDef(SysYParser::FuncDefContext *ctx) {
     scopeStack.emplace_back();
     const auto& args = f->getArgs();
     for (size_t i = 0; i < args.size(); ++i) {
-        AllocaInst* a = new AllocaInst(args[i]->getType(), pNames[i]);
+        AllocaInst* a = new AllocaInst(args[i]->getType(), pNames[i] + "_" + new_var_suffix());
         addInstruction(a); addInstruction(new StoreInst(args[i], a));
         scopeStack.back()[pNames[i]] = {args[i]->getType(), a, false};
     }
@@ -274,6 +446,72 @@ std::any IRGenerator::visitBlock(SysYParser::BlockContext *ctx) {
 
 std::any IRGenerator::visitBlockItem(SysYParser::BlockItemContext *ctx) { return visitChildren(ctx); }
 
+// --------------------- Helper: compileCond ---------------------
+void IRGenerator::compileCond(SysYParser::CondContext* ctx, BasicBlock* trueBB, BasicBlock* falseBB) {
+    // 1. Exp (Leaf condition)
+    if (ctx->exp()) {
+        Value* val = std::any_cast<Value*>(visit(ctx->exp()));
+        // if val != 0 goto trueBB else falseBB
+        val = ensureInt1(val); // Convert i32 to i1 if needed
+        addInstruction(new CondBranchInst(val, trueBB, falseBB));
+        return;
+    }
+
+    // 2. Binary Op
+    if (ctx->children.size() == 3) {
+        std::string op = ctx->children[1]->getText();
+        
+        // OR: A || B
+        // if A is true -> trueBB
+        // if A is false -> check B
+        if (op == "||") {
+            BasicBlock* nextBB = new BasicBlock("or_next_" + new_label_name());
+            compileCond(ctx->cond(0), trueBB, nextBB);
+            
+            currentFunction->addBasicBlock(nextBB);
+            currentBB = nextBB;
+            compileCond(ctx->cond(1), trueBB, falseBB);
+            return;
+        }
+        
+        // AND: A && B
+        // if A is true -> check B
+        // if A is false -> falseBB
+        if (op == "&&") {
+            BasicBlock* nextBB = new BasicBlock("and_next_" + new_label_name());
+            compileCond(ctx->cond(0), nextBB, falseBB);
+            
+            currentFunction->addBasicBlock(nextBB);
+            currentBB = nextBB;
+            compileCond(ctx->cond(1), trueBB, falseBB);
+            return;
+        }
+        
+        // Relational: < > <= >= == !=
+        Value* l = std::any_cast<Value*>(visit(ctx->cond(0)));
+        Value* r = std::any_cast<Value*>(visit(ctx->cond(1)));
+        
+        // Ensure type match (i32)
+        l = ensureInt32(l); 
+        r = ensureInt32(r);
+
+        ICmpInst::OpID cop;
+        if (op == "<") cop = ICmpInst::LT;
+        else if (op == ">") cop = ICmpInst::GT;
+        else if (op == "<=") cop = ICmpInst::LE;
+        else if (op == ">=") cop = ICmpInst::GE;
+        else if (op == "==") cop = ICmpInst::EQ;
+        else if (op == "!=") cop = ICmpInst::NE;
+        else throw std::runtime_error("Unknown cond op: " + op);
+
+        ICmpInst* cmp = new ICmpInst(cop, l, r, new_reg_name());
+        addInstruction(cmp);
+        addInstruction(new CondBranchInst(cmp, trueBB, falseBB));
+        return;
+    }
+}
+
+// --------------------- Modified visitStmt ---------------------
 std::any IRGenerator::visitStmt(SysYParser::StmtContext *ctx) {
     if (ctx->lVal() && ctx->ASSIGN()) {
         Value* ptr = std::any_cast<Value*>(visit(ctx->lVal()));
@@ -281,28 +519,86 @@ std::any IRGenerator::visitStmt(SysYParser::StmtContext *ctx) {
     } else if (ctx->RETURN()) {
         if (ctx->exp()) addInstruction(new RetInst(ensureInt32(std::any_cast<Value*>(visit(ctx->exp())))));
         else addInstruction(new RetInst());
-    } else if (ctx->block()) visit(ctx->block());
-    else if (ctx->IF()) {
+    } else if (ctx->block()) {
+        visit(ctx->block());
+    } else if (ctx->IF()) {
         std::string id = new_label_name();
         BasicBlock *t = new BasicBlock("if_t"+id), *f = ctx->ELSE()?new BasicBlock("if_f"+id):nullptr, *n = new BasicBlock("if_n"+id);
-        addInstruction(new CondBranchInst(ensureInt1(std::any_cast<Value*>(visit(ctx->cond()))), t, f?f:n));
+        
+        // Use compileCond instead of visit
+        compileCond(ctx->cond(), t, f ? f : n);
+        
         currentFunction->addBasicBlock(t); currentBB = t; visit(ctx->stmt(0));
         if (!currentBB->isTerminated()) addInstruction(new BranchInst(n));
-        if (f) { currentFunction->addBasicBlock(f); currentBB = f; visit(ctx->stmt(1)); if (!currentBB->isTerminated()) addInstruction(new BranchInst(n)); }
+        
+        if (f) { 
+            currentFunction->addBasicBlock(f); currentBB = f; visit(ctx->stmt(1)); 
+            if (!currentBB->isTerminated()) addInstruction(new BranchInst(n)); 
+        }
+        
         currentFunction->addBasicBlock(n); currentBB = n;
     } else if (ctx->WHILE()) {
         std::string id = new_label_name();
         BasicBlock *c = new BasicBlock("w_c"+id), *b = new BasicBlock("w_b"+id), *n = new BasicBlock("w_n"+id);
+        
         if (!currentBB->isTerminated()) addInstruction(new BranchInst(c));
+        
         currentFunction->addBasicBlock(c); currentBB = c;
-        addInstruction(new CondBranchInst(ensureInt1(std::any_cast<Value*>(visit(ctx->cond()))), b, n));
+        // Condition check
+        compileCond(ctx->cond(), b, n);
+        
         currentFunction->addBasicBlock(b); currentBB = b;
         loopStack.push_back({c, n}); visit(ctx->stmt(0)); loopStack.pop_back();
         if (!currentBB->isTerminated()) addInstruction(new BranchInst(c));
+        
         currentFunction->addBasicBlock(n); currentBB = n;
-    } else if (ctx->BREAK() && !loopStack.empty()) addInstruction(new BranchInst(loopStack.back().second));
-    else if (ctx->CONTINUE() && !loopStack.empty()) addInstruction(new BranchInst(loopStack.back().first));
-    else if (ctx->exp()) visit(ctx->exp());
+    } else if (ctx->BREAK() && !loopStack.empty()) {
+        addInstruction(new BranchInst(loopStack.back().second));
+    } else if (ctx->CONTINUE() && !loopStack.empty()) {
+        addInstruction(new BranchInst(loopStack.back().first));
+    } else if (ctx->exp()) {
+        visit(ctx->exp());
+    }
+    return nullptr;
+}
+
+// Ensure unique naming in visitVarDef/visitFuncDef/visitConstDef by suffixing names
+// Actually, I will modify AllocaInst creation.
+
+std::any IRGenerator::visitCond(SysYParser::CondContext *ctx) {
+    if (ctx->exp()) return visit(ctx->exp());
+    if (ctx->children.size() == 3) {
+        std::string op = ctx->children[1]->getText();
+        // If we reach here for && or ||, it implies we need a value (not control flow).
+        // SysY spec says Cond is only for If/While, but structure might allow recursive evaluation.
+        // For now, assume relational ops.
+        if (op == "&&" || op == "||") {
+             // Fallback: This usually shouldn't happen if compileCond is used for control flow.
+             // But if we need value:
+             Value* l = ensureInt1(std::any_cast<Value*>(visit(ctx->cond(0))));
+             Value* r = ensureInt1(std::any_cast<Value*>(visit(ctx->cond(1))));
+             BinaryInst* b = new BinaryInst(op == "&&" ? "and" : "or", l, r, new_reg_name());
+             addInstruction(b); 
+             return (Value*)b;
+        }
+        
+        Value* l = std::any_cast<Value*>(visit(ctx->cond(0)));
+        Value* r = std::any_cast<Value*>(visit(ctx->cond(1)));
+        l = ensureInt32(l); r = ensureInt32(r);
+        
+        ICmpInst::OpID cop;
+        if (op == "<") cop = ICmpInst::LT;
+        else if (op == ">") cop = ICmpInst::GT;
+        else if (op == "<=") cop = ICmpInst::LE;
+        else if (op == ">=") cop = ICmpInst::GE;
+        else if (op == "==") cop = ICmpInst::EQ;
+        else if (op == "!=") cop = ICmpInst::NE;
+        else return nullptr;
+
+        ICmpInst* cmp = new ICmpInst(cop, l, r, new_reg_name());
+        addInstruction(cmp);
+        return (Value*)cmp;
+    }
     return nullptr;
 }
 
@@ -335,19 +631,44 @@ std::any IRGenerator::visitExp(SysYParser::ExpContext *ctx) {
     if (ctx->IDENT()) {
         std::string n = ctx->IDENT()->getText();
         if (funcMap.find(n) == funcMap.end()) {
-            if (n=="getint"||n=="getch"||n=="getarray") { 
+            if (n=="getint"||n=="getch") { 
                 Function* d = new Function(Type::getIntegerTy(), n, {}); 
                 module->addFunction(d); funcMap[n]=d; 
+            }
+            else if (n=="getarray") {
+                Function* d = new Function(Type::getIntegerTy(), n, {Type::getPointerTy(Type::getIntegerTy())});
+                module->addFunction(d); funcMap[n]=d;
             }
             else if (n=="putint"||n=="putch") { 
                 Function* d = new Function(Type::getVoidTy(), n, {Type::getIntegerTy()}); 
                 module->addFunction(d); funcMap[n]=d; 
             }
+            else if (n=="putarray") {
+                // void putarray(int, int[]) -> int, int*
+                Function* d = new Function(Type::getVoidTy(), n, {Type::getIntegerTy(), Type::getPointerTy(Type::getIntegerTy())});
+                module->addFunction(d); funcMap[n]=d;
+            }
         }
         if (funcMap.find(n) == funcMap.end()) throw std::runtime_error("Undefined function: " + n);
         Function* f = funcMap[n]; std::vector<Value*> args;
-        if (ctx->funcRParams()) for (auto e : ctx->funcRParams()->exp()) args.push_back(ensureInt32(std::any_cast<Value*>(visit(e))));
-        CallInst* c = new CallInst(f, args, new_reg_name()); addInstruction(c); return (Value*)c;
+        if (ctx->funcRParams()) {
+            const auto& params = f->getArgs();
+            auto exps = ctx->funcRParams()->exp();
+            for (size_t i = 0; i < exps.size(); ++i) {
+                Value* argVal = std::any_cast<Value*>(visit(exps[i]));
+                Type* expectedTy = nullptr;
+                if (i < params.size()) expectedTy = params[i]->getType();
+                
+                if (expectedTy && expectedTy->isPointerTy()) {
+                    args.push_back(argVal);
+                } else {
+                    args.push_back(ensureInt32(argVal));
+                }
+            }
+        }
+        std::string callName = "";
+        if (f->getType()->typeID != Type::VoidTyID) callName = new_reg_name();
+        CallInst* c = new CallInst(f, args, callName); addInstruction(c); return (Value*)c;
     }
     return nullptr;
 }
@@ -360,32 +681,15 @@ std::any IRGenerator::visitLVal(SysYParser::LValContext *ctx) {
         std::vector<Value*> idxs;
         if (p->getType()->containedType && p->getType()->containedType->isArrayTy()) {
             idxs.push_back(new ConstantInt(0));
-        } /* else if (p->getType()->containedType && p->getType()->containedType->isPointerTy()) {
+        } else if (p->getType()->containedType && p->getType()->containedType->isPointerTy()) {
             LoadInst* l = new LoadInst(p, p, new_reg_name());
             addInstruction(l); p = l;
-        } */
+        }
         for (auto ex : ctx->exp()) idxs.push_back(std::any_cast<Value*>(visit(ex)));
         GetElementPtrInst* g = new GetElementPtrInst(p, idxs, new_reg_name());
         addInstruction(g); p = g;
     }
     return p;
-}
-
-std::any IRGenerator::visitCond(SysYParser::CondContext *ctx) {
-    if (ctx->exp()) return visit(ctx->exp());
-    if (ctx->children.size() == 3) {
-        Value *l = std::any_cast<Value*>(visit(ctx->cond(0))), *r = std::any_cast<Value*>(visit(ctx->cond(1)));
-        std::string op = ctx->children[1]->getText();
-        if (op == "&&" || op == "||") {
-            l = ensureInt1(l); r = ensureInt1(r);
-            BinaryInst* b = new BinaryInst(op == "&&" ? "and" : "or", l, r, new_reg_name());
-            addInstruction(b); return (Value*)b;
-        }
-        ICmpInst::OpID cop;
-        if (op == "<") cop = ICmpInst::LT; else if (op == ">") cop = ICmpInst::GT; else if (op == "<=") cop = ICmpInst::LE; else if (op == ">=") cop = ICmpInst::GE; else if (op == "==") cop = ICmpInst::EQ; else cop = ICmpInst::NE;
-        ICmpInst* c = new ICmpInst(cop, l, r, new_reg_name()); addInstruction(c); return (Value*)c;
-    }
-    return nullptr;
 }
 
 std::any IRGenerator::visitNumber(SysYParser::NumberContext *ctx) {

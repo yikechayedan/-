@@ -9,8 +9,8 @@ source_filename = "moudle"
 
 define i32 @main() {
 entry:
-  %flag = alloca i32, align 4
-  store i32 0, i32* %flag, align 4
+  %flag_0 = alloca i32, align 4
+  store i32 0, i32* %flag_0, align 4
   %0 = load i32, i32* @a, align 4
   %1 = load i32, i32* @b, align 4
   %2 = mul i32 %0, %1
@@ -20,6 +20,8 @@ entry:
   %6 = load i32, i32* @d, align 4
   %7 = add i32 %5, %6
   %8 = icmp eq i32 %4, %7
+  br i1 %8, label %and_next_2, label %or_next_1
+and_next_2:
   %9 = load i32, i32* @a, align 4
   %10 = load i32, i32* @a, align 4
   %11 = load i32, i32* @b, align 4
@@ -31,28 +33,28 @@ entry:
   %17 = load i32, i32* @e, align 4
   %18 = add i32 %16, %17
   %19 = icmp sle i32 %15, %18
-  %20 = and i1 %8, %19
-  %21 = load i32, i32* @a, align 4
-  %22 = load i32, i32* @b, align 4
-  %23 = load i32, i32* @c, align 4
-  %24 = mul i32 %22, %23
-  %25 = sub i32 %21, %24
-  %26 = load i32, i32* @d, align 4
-  %27 = load i32, i32* @a, align 4
-  %28 = load i32, i32* @c, align 4
-  %29 = sdiv i32 %27, %28
-  %30 = sub i32 %26, %29
-  %31 = icmp eq i32 %25, %30
-  %32 = or i1 %20, %31
-  br i1 %32, label %if_t0, label %if_n0
+  br i1 %19, label %if_t0, label %or_next_1
+or_next_1:
+  %20 = load i32, i32* @a, align 4
+  %21 = load i32, i32* @b, align 4
+  %22 = load i32, i32* @c, align 4
+  %23 = mul i32 %21, %22
+  %24 = sub i32 %20, %23
+  %25 = load i32, i32* @d, align 4
+  %26 = load i32, i32* @a, align 4
+  %27 = load i32, i32* @c, align 4
+  %28 = sdiv i32 %26, %27
+  %29 = sub i32 %25, %28
+  %30 = icmp eq i32 %24, %29
+  br i1 %30, label %if_t0, label %if_n0
 if_t0:
-  store i32 1, i32* %flag, align 4
+  store i32 1, i32* %flag_0, align 4
   br label %if_n0
 if_n0:
-  %33 = load i32, i32* %flag, align 4
-  call void @putint(i32 %33)
-  %35 = load i32, i32* %flag, align 4
-  ret i32 %35
+  %31 = load i32, i32* %flag_0, align 4
+  call void @putint(i32 %31)
+  %32 = load i32, i32* %flag_0, align 4
+  ret i32 %32
 }
 
 declare void @putint(i32)
