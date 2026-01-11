@@ -1,6 +1,0 @@
-int func(int p){
-    return p;
-}
-int main(){
-    return func(10);
-}
