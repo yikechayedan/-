@@ -1,0 +1,12 @@
+; ModuleID = 'moudle'
+source_filename = "moudle"
+
+@a = global i32 5, align 4
+
+define i32 @main() {
+entry:
+  %0 = load i32, i32* @a, align 4
+  %1 = mul i32 %0, 5
+  ret i32 %1
+}
+

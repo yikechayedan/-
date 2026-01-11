@@ -3,6 +3,8 @@ source_filename = "moudle"
 
 define i32 @main() {
 entry:
-  ret i32 31
+  %0 = mul i32 9, 3
+  %1 = add i32 4, %0
+  ret i32 %1
 }
 

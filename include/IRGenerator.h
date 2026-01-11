@@ -10,6 +10,7 @@ struct SymbolEntry {
     Type* type;
     Value* value; // 存储指向变量的指针 Value* (AllocaInst)
     bool isConst;
+    int constValue; // For scalar constants
 };
 
 class IRGenerator : public SysYParserBaseVisitor {
@@ -21,12 +22,35 @@ private:
     // 作用域堆栈：每个元素是一个作用域的符号表
     std::vector<std::map<std::string, SymbolEntry>> scopeStack; 
     
+    // 循环栈：记录当前所在的循环的 <condBB, nextBB>，用于 break/continue
+    std::vector<std::pair<BasicBlock*, BasicBlock*>> loopStack;
+    
+    // 函数表：记录函数名 -> Function*
+    std::map<std::string, Function*> funcMap;
+
     // 查找符号
     SymbolEntry* lookupSymbol(const std::string& name);
 
     // 辅助函数：创建和插入指令
     void addInstruction(Instruction* inst);
     int computeConstValue(SysYParser::ExpContext *ctx);
+    int computeConstInitVal(SysYParser::ConstInitValContext *ctx);
+    
+    // 数组初始化辅助
+    void flattenInitList(SysYParser::InitValContext* ctx, Type* type, std::vector<Value*>& flatList);
+    void flattenInitListToConstants(SysYParser::InitValContext* ctx, Type* type, std::vector<Value*>& flatList);
+    void flattenConstInitList(SysYParser::ConstInitValContext* ctx, Type* type, std::vector<Value*>& flatList);
+    Value* getZero(Type* ty);
+
+    // 类型转换辅助
+    Value* ensureInt32(Value* v);
+    Value* ensureInt1(Value* v);
+    
+    // 逻辑控制流辅助
+    void compileCond(SysYParser::CondContext* ctx, BasicBlock* trueBB, BasicBlock* falseBB);
+    
+    // 数组初始化辅助
+    void initializeArrayWithZero(Value* basePtr, int size, Type* elemTy);
 
 public:
     IRGenerator();
