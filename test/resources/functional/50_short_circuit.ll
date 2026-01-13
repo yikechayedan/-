@@ -1,5 +1,5 @@
-; ModuleID = 'moudle'
-source_filename = "moudle"
+; ModuleID = 'module'
+source_filename = "module"
 
 @g = global i32 0, align 4
 
@@ -8,102 +8,117 @@ entry:
   %n_0 = alloca i32, align 4
   store i32 %arg0, i32* %n_0, align 4
   %0 = load i32, i32* @g, align 4
-  %1 = load i32, i32* %n_0, align 4
-  %2 = add i32 %0, %1
-  store i32 %2, i32* @g, align 4
-  %3 = load i32, i32* @g, align 4
-  call void @putint(i32 %3)
+  %1 = load i32, i32* @g, align 4
+  %2 = load i32, i32* %n_0, align 4
+  %3 = add i32 %1, %2
+  store i32 %3, i32* @g, align 4
   %4 = load i32, i32* @g, align 4
-  ret i32 %4
+  call void @putint(i32 %4)
+  %5 = load i32, i32* @g, align 4
+  ret i32 %5
 }
 
 declare void @putint(i32)
 
 define i32 @main() {
 entry:
-  %i_1 = alloca i32, align 4
-  %0 = call i32 @getint()
-  store i32 %0, i32* %i_1, align 4
-  %1 = load i32, i32* %i_1, align 4
-  %2 = icmp sgt i32 %1, 10
-  br i1 %2, label %and_next_1, label %if_f0
+  %var_1 = alloca i32, align 4
+  %0 = load i32, i32* %var_1, align 4
+  %1 = call i32 @getint()
+  store i32 %1, i32* %var_1, align 4
+  %2 = load i32, i32* %var_1, align 4
+  %3 = icmp sgt i32 %2, 10
+  br i1 %3, label %and_next_1, label %if_f0
 and_next_1:
-  %3 = load i32, i32* %i_1, align 4
-  %4 = call i32 @func(i32 %3)
-  %5 = icmp ne i32 %4, 0
-  br i1 %5, label %if_t0, label %if_f0
+  %4 = load i32, i32* %var_1, align 4
+  %5 = call i32 @func(i32 %4)
+  %6 = icmp ne i32 %5, 0
+  br i1 %6, label %if_t0, label %if_f0
 if_t0:
-  store i32 1, i32* %i_1, align 4
+  %7 = load i32, i32* %var_1, align 4
+  store i32 1, i32* %var_1, align 4
   br label %if_n0
 if_f0:
-  store i32 0, i32* %i_1, align 4
+  %8 = load i32, i32* %var_1, align 4
+  store i32 0, i32* %var_1, align 4
   br label %if_n0
 if_n0:
-  %6 = call i32 @getint()
-  store i32 %6, i32* %i_1, align 4
-  %7 = load i32, i32* %i_1, align 4
-  %8 = icmp sgt i32 %7, 11
-  br i1 %8, label %and_next_3, label %if_f2
+  %9 = load i32, i32* %var_1, align 4
+  %10 = call i32 @getint()
+  store i32 %10, i32* %var_1, align 4
+  %11 = load i32, i32* %var_1, align 4
+  %12 = icmp sgt i32 %11, 11
+  br i1 %12, label %and_next_3, label %if_f2
 and_next_3:
-  %9 = load i32, i32* %i_1, align 4
-  %10 = call i32 @func(i32 %9)
-  %11 = icmp ne i32 %10, 0
-  br i1 %11, label %if_t2, label %if_f2
+  %13 = load i32, i32* %var_1, align 4
+  %14 = call i32 @func(i32 %13)
+  %15 = icmp ne i32 %14, 0
+  br i1 %15, label %if_t2, label %if_f2
 if_t2:
-  store i32 1, i32* %i_1, align 4
+  %16 = load i32, i32* %var_1, align 4
+  store i32 1, i32* %var_1, align 4
   br label %if_n2
 if_f2:
-  store i32 0, i32* %i_1, align 4
+  %17 = load i32, i32* %var_1, align 4
+  store i32 0, i32* %var_1, align 4
   br label %if_n2
 if_n2:
-  %12 = call i32 @getint()
-  store i32 %12, i32* %i_1, align 4
-  %13 = load i32, i32* %i_1, align 4
-  %14 = icmp sle i32 %13, 99
-  br i1 %14, label %if_t4, label %or_next_5
+  %18 = load i32, i32* %var_1, align 4
+  %19 = call i32 @getint()
+  store i32 %19, i32* %var_1, align 4
+  %20 = load i32, i32* %var_1, align 4
+  %21 = icmp sle i32 %20, 99
+  br i1 %21, label %if_t4, label %or_next_5
 or_next_5:
-  %15 = load i32, i32* %i_1, align 4
-  %16 = call i32 @func(i32 %15)
-  %17 = icmp ne i32 %16, 0
-  br i1 %17, label %if_t4, label %if_f4
+  %22 = load i32, i32* %var_1, align 4
+  %23 = call i32 @func(i32 %22)
+  %24 = icmp ne i32 %23, 0
+  br i1 %24, label %if_t4, label %if_f4
 if_t4:
-  store i32 1, i32* %i_1, align 4
+  %25 = load i32, i32* %var_1, align 4
+  store i32 1, i32* %var_1, align 4
   br label %if_n4
 if_f4:
-  store i32 0, i32* %i_1, align 4
+  %26 = load i32, i32* %var_1, align 4
+  store i32 0, i32* %var_1, align 4
   br label %if_n4
 if_n4:
-  %18 = call i32 @getint()
-  store i32 %18, i32* %i_1, align 4
-  %19 = load i32, i32* %i_1, align 4
-  %20 = icmp sle i32 %19, 100
-  br i1 %20, label %if_t6, label %or_next_7
+  %27 = load i32, i32* %var_1, align 4
+  %28 = call i32 @getint()
+  store i32 %28, i32* %var_1, align 4
+  %29 = load i32, i32* %var_1, align 4
+  %30 = icmp sle i32 %29, 100
+  br i1 %30, label %if_t6, label %or_next_7
 or_next_7:
-  %21 = load i32, i32* %i_1, align 4
-  %22 = call i32 @func(i32 %21)
-  %23 = icmp ne i32 %22, 0
-  br i1 %23, label %if_t6, label %if_f6
+  %31 = load i32, i32* %var_1, align 4
+  %32 = call i32 @func(i32 %31)
+  %33 = icmp ne i32 %32, 0
+  br i1 %33, label %if_t6, label %if_f6
 if_t6:
-  store i32 1, i32* %i_1, align 4
+  %34 = load i32, i32* %var_1, align 4
+  store i32 1, i32* %var_1, align 4
   br label %if_n6
 if_f6:
-  store i32 0, i32* %i_1, align 4
+  %35 = load i32, i32* %var_1, align 4
+  store i32 0, i32* %var_1, align 4
   br label %if_n6
 if_n6:
-  %24 = call i32 @func(i32 99)
-  %25 = icmp eq i32 %24, 0
-  %26 = zext i1 %25 to i32
-  %27 = icmp ne i32 %26, 0
-  br i1 %27, label %and_next_9, label %if_f8
+  %36 = call i32 @func(i32 99)
+  %37 = icmp eq i32 %36, 0
+  %38 = zext i1 %37 to i32
+  %39 = icmp ne i32 %38, 0
+  br i1 %39, label %and_next_9, label %if_f8
 and_next_9:
-  %28 = call i32 @func(i32 100)
-  %29 = icmp ne i32 %28, 0
-  br i1 %29, label %if_t8, label %if_f8
+  %40 = call i32 @func(i32 100)
+  %41 = icmp ne i32 %40, 0
+  br i1 %41, label %if_t8, label %if_f8
 if_t8:
-  store i32 1, i32* %i_1, align 4
+  %42 = load i32, i32* %var_1, align 4
+  store i32 1, i32* %var_1, align 4
   br label %if_n8
 if_f8:
-  store i32 0, i32* %i_1, align 4
+  %43 = load i32, i32* %var_1, align 4
+  store i32 0, i32* %var_1, align 4
   br label %if_n8
 if_n8:
   ret i32 0

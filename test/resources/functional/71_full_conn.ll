@@ -1,5 +1,5 @@
-; ModuleID = 'moudle'
-source_filename = "moudle"
+; ModuleID = 'module'
+source_filename = "module"
 
 define i32 @relu_reg(i32 %arg0) {
 entry:
@@ -1431,51 +1431,54 @@ if_n0:
 
 define i32 @main() {
 entry:
-  %N_2 = alloca i32, align 4
+  %var_2 = alloca i32, align 4
   %0 = call i32 @getint()
-  store i32 %0, i32* %N_2, align 4
-  %a_3 = alloca [5 x [5 x i32]], align 4
+  store i32 %0, i32* %var_2, align 4
+  %var_3 = alloca [5 x [5 x i32]], align 4
   br label %w_c0
 w_c0:
-  %1 = load i32, i32* %N_2, align 4
+  %1 = load i32, i32* %var_2, align 4
   %2 = icmp sgt i32 %1, 0
   br i1 %2, label %w_b0, label %w_n0
 w_b0:
-  %i_4 = alloca i32, align 4
-  store i32 0, i32* %i_4, align 4
+  %var_4 = alloca i32, align 4
+  store i32 0, i32* %var_4, align 4
   br label %w_c1
 w_c1:
-  %3 = load i32, i32* %i_4, align 4
+  %3 = load i32, i32* %var_4, align 4
   %4 = icmp slt i32 %3, 5
   br i1 %4, label %w_b1, label %w_n1
 w_b1:
-  %j_5 = alloca i32, align 4
-  store i32 0, i32* %j_5, align 4
+  %var_5 = alloca i32, align 4
+  store i32 0, i32* %var_5, align 4
   br label %w_c2
 w_c2:
-  %5 = load i32, i32* %j_5, align 4
+  %5 = load i32, i32* %var_5, align 4
   %6 = icmp slt i32 %5, 5
   br i1 %6, label %w_b2, label %w_n2
 w_b2:
-  %7 = load i32, i32* %i_4, align 4
-  %8 = load i32, i32* %j_5, align 4
-  %9 = getelementptr [5 x [5 x i32]], [5 x [5 x i32]]* %a_3, i32 0, i32 %7, i32 %8
-  %10 = call i32 @getint()
-  store i32 %10, i32* %9, align 4
-  %11 = load i32, i32* %j_5, align 4
-  %12 = add i32 %11, 1
-  store i32 %12, i32* %j_5, align 4
+  %7 = load i32, i32* %var_4, align 4
+  %8 = load i32, i32* %var_5, align 4
+  %9 = getelementptr [5 x [5 x i32]], [5 x [5 x i32]]* %var_3, i32 0, i32 %7, i32 %8
+  %10 = load i32, i32* %9, align 4
+  %11 = call i32 @getint()
+  store i32 %11, i32* %9, align 4
+  %12 = load i32, i32* %var_5, align 4
+  %13 = load i32, i32* %var_5, align 4
+  %14 = add i32 %13, 1
+  store i32 %14, i32* %var_5, align 4
   br label %w_c2
 w_n2:
-  %13 = load i32, i32* %i_4, align 4
-  %14 = add i32 %13, 1
-  store i32 %14, i32* %i_4, align 4
+  %15 = load i32, i32* %var_4, align 4
+  %16 = load i32, i32* %var_4, align 4
+  %17 = add i32 %16, 1
+  store i32 %17, i32* %var_4, align 4
   br label %w_c1
 w_n1:
-  %15 = getelementptr [5 x [5 x i32]], [5 x [5 x i32]]* %a_3, i32 0, i32 0
-  %16 = call i32 @model([5 x i32]* %15)
-  %17 = icmp ne i32 %16, 0
-  br i1 %17, label %if_t3, label %if_f3
+  %18 = getelementptr [5 x [5 x i32]], [5 x [5 x i32]]* %var_3, i32 0, i32 0
+  %19 = call i32 @model([5 x i32]* %18)
+  %20 = icmp ne i32 %19, 0
+  br i1 %20, label %if_t3, label %if_f3
 if_t3:
   call void @putch(i32 99)
   call void @putch(i32 97)
@@ -1489,9 +1492,10 @@ if_f3:
   call void @putch(i32 10)
   br label %if_n3
 if_n3:
-  %18 = load i32, i32* %N_2, align 4
-  %19 = sub i32 %18, 1
-  store i32 %19, i32* %N_2, align 4
+  %21 = load i32, i32* %var_2, align 4
+  %22 = load i32, i32* %var_2, align 4
+  %23 = sub i32 %22, 1
+  store i32 %23, i32* %var_2, align 4
   br label %w_c0
 w_n0:
   ret i32 0

@@ -1,5 +1,5 @@
-; ModuleID = 'moudle'
-source_filename = "moudle"
+; ModuleID = 'module'
+source_filename = "module"
 
 define void @move(i32 %arg0, i32 %arg1) {
 entry:
@@ -62,21 +62,22 @@ if_n0:
 
 define i32 @main() {
 entry:
-  %n_6 = alloca i32, align 4
+  %var_6 = alloca i32, align 4
   %0 = call i32 @getint()
-  store i32 %0, i32* %n_6, align 4
+  store i32 %0, i32* %var_6, align 4
   br label %w_c0
 w_c0:
-  %1 = load i32, i32* %n_6, align 4
+  %1 = load i32, i32* %var_6, align 4
   %2 = icmp sgt i32 %1, 0
   br i1 %2, label %w_b0, label %w_n0
 w_b0:
   %3 = call i32 @getint()
   call void @hanoi(i32 %3, i32 1, i32 2, i32 3)
   call void @putch(i32 10)
-  %4 = load i32, i32* %n_6, align 4
-  %5 = sub i32 %4, 1
-  store i32 %5, i32* %n_6, align 4
+  %4 = load i32, i32* %var_6, align 4
+  %5 = load i32, i32* %var_6, align 4
+  %6 = sub i32 %5, 1
+  store i32 %6, i32* %var_6, align 4
   br label %w_c0
 w_n0:
   ret i32 0

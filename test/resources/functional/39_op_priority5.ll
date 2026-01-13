@@ -1,5 +1,5 @@
-; ModuleID = 'moudle'
-source_filename = "moudle"
+; ModuleID = 'module'
+source_filename = "module"
 
 @a = global i32 1, align 4
 @b = global i32 0, align 4
@@ -9,8 +9,8 @@ source_filename = "moudle"
 
 define i32 @main() {
 entry:
-  %flag_0 = alloca i32, align 4
-  store i32 0, i32* %flag_0, align 4
+  %var_0 = alloca i32, align 4
+  store i32 0, i32* %var_0, align 4
   %0 = load i32, i32* @a, align 4
   %1 = load i32, i32* @b, align 4
   %2 = mul i32 %0, %1
@@ -48,13 +48,14 @@ or_next_1:
   %30 = icmp eq i32 %24, %29
   br i1 %30, label %if_t0, label %if_n0
 if_t0:
-  store i32 1, i32* %flag_0, align 4
+  %31 = load i32, i32* %var_0, align 4
+  store i32 1, i32* %var_0, align 4
   br label %if_n0
 if_n0:
-  %31 = load i32, i32* %flag_0, align 4
-  call void @putint(i32 %31)
-  %32 = load i32, i32* %flag_0, align 4
-  ret i32 %32
+  %32 = load i32, i32* %var_0, align 4
+  call void @putint(i32 %32)
+  %33 = load i32, i32* %var_0, align 4
+  ret i32 %33
 }
 
 declare void @putint(i32)

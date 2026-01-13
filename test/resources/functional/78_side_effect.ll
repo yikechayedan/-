@@ -1,30 +1,32 @@
-; ModuleID = 'moudle'
-source_filename = "moudle"
+; ModuleID = 'module'
+source_filename = "module"
 
 @a = global i32 -1, align 4
 @b = global i32 1, align 4
 
 define i32 @inc_a() {
 entry:
-  %b_0 = alloca i32, align 4
+  %var_0 = alloca i32, align 4
   %0 = load i32, i32* @a, align 4
-  store i32 %0, i32* %b_0, align 4
-  %1 = load i32, i32* %b_0, align 4
-  %2 = add i32 %1, 1
-  store i32 %2, i32* %b_0, align 4
-  %3 = load i32, i32* %b_0, align 4
-  store i32 %3, i32* @a, align 4
+  store i32 %0, i32* %var_0, align 4
+  %1 = load i32, i32* %var_0, align 4
+  %2 = load i32, i32* %var_0, align 4
+  %3 = add i32 %2, 1
+  store i32 %3, i32* %var_0, align 4
   %4 = load i32, i32* @a, align 4
-  ret i32 %4
+  %5 = load i32, i32* %var_0, align 4
+  store i32 %5, i32* @a, align 4
+  %6 = load i32, i32* @a, align 4
+  ret i32 %6
 }
 
 define i32 @main() {
 entry:
-  %k_1 = alloca i32, align 4
-  store i32 5, i32* %k_1, align 4
+  %var_1 = alloca i32, align 4
+  store i32 5, i32* %var_1, align 4
   br label %w_c0
 w_c0:
-  %0 = load i32, i32* %k_1, align 4
+  %0 = load i32, i32* %var_1, align 4
   %1 = icmp sge i32 %0, 0
   br i1 %1, label %w_b0, label %w_n0
 w_b0:
@@ -67,26 +69,28 @@ if_t4:
   call void @putint(i32 %19)
   call void @putch(i32 10)
   %20 = load i32, i32* @b, align 4
-  %21 = mul i32 %20, 2
-  store i32 %21, i32* @b, align 4
+  %21 = load i32, i32* @b, align 4
+  %22 = mul i32 %21, 2
+  store i32 %22, i32* @b, align 4
   br label %if_n4
 if_f4:
-  %22 = call i32 @inc_a()
+  %23 = call i32 @inc_a()
   br label %if_n4
 if_n4:
-  %23 = load i32, i32* %k_1, align 4
-  %24 = sub i32 %23, 1
-  store i32 %24, i32* %k_1, align 4
+  %24 = load i32, i32* %var_1, align 4
+  %25 = load i32, i32* %var_1, align 4
+  %26 = sub i32 %25, 1
+  store i32 %26, i32* %var_1, align 4
   br label %w_c0
 w_n0:
-  %25 = load i32, i32* @a, align 4
-  call void @putint(i32 %25)
-  call void @putch(i32 32)
-  %26 = load i32, i32* @b, align 4
-  call void @putint(i32 %26)
-  call void @putch(i32 10)
   %27 = load i32, i32* @a, align 4
-  ret i32 %27
+  call void @putint(i32 %27)
+  call void @putch(i32 32)
+  %28 = load i32, i32* @b, align 4
+  call void @putint(i32 %28)
+  call void @putch(i32 10)
+  %29 = load i32, i32* @a, align 4
+  ret i32 %29
 }
 
 declare void @putint(i32)
