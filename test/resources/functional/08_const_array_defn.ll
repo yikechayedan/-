@@ -1,5 +1,5 @@
-; ModuleID = 'moudle'
-source_filename = "moudle"
+; ModuleID = 'module'
+source_filename = "module"
 
 @a = global [5 x i32] [i32 0, i32 1, i32 2, i32 3, i32 4], align 4
 

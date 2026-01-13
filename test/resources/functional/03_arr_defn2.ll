@@ -1,5 +1,5 @@
-; ModuleID = 'moudle'
-source_filename = "moudle"
+; ModuleID = 'module'
+source_filename = "module"
 
 @a = global [10 x [10 x i32]] zeroinitializer, align 4
 

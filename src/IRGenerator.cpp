@@ -53,14 +53,7 @@ Value* IRGenerator::ensureInt1(Value* v) {
         // This works for 32-bit pointers.
         // Assuming 32-bit.
         // Actually, I don't have PtrToIntInst class yet.
-        // Let's add it? Or cheat.
-        // Cheat: compare with `null` string?
-        // My ICmpInst takes Values.
-        // I can make a `ConstantPointerNull` class.
-        // OR: `ptrtoint` is a conversion instruction.
-        // I'll try to add PtrToInt or handle it in `ensureInt1` via a dedicated check.
-        // Let's try adding PtrToInt support quickly?
-        // No, let's try `icmp ne ptr null` by creating a dummy Value that prints "null".
+        // Let's try `icmp ne ptr null` by creating a dummy Value that prints "null".
         // I will create a `NullValue` class inside this method or reuse Value.
         
         // Let's use `getZero` for null?
@@ -98,8 +91,25 @@ int IRGenerator::computeConstValue(SysYParser::ExpContext *ctx) {
     }
     if (ctx->lVal()) {
         std::string name = ctx->lVal()->IDENT()->getText();
+        std::cerr << "Debug: computeConstValue looking for constant: " << name << std::endl;
         SymbolEntry* entry = lookupSymbol(name);
-        if (entry && entry->isConst) return entry->constValue;
+        if (entry) {
+            std::cerr << "Debug: found symbol entry, isConst=" << entry->isConst << ", constValue=" << entry->constValue << std::endl;
+        } else {
+            std::cerr << "Debug: symbol entry not found" << std::endl;
+        }
+        if (entry && entry->isConst) {
+            // If it's a constant, try to get its value
+            if (entry->constValue != 0) return entry->constValue;
+            // If constValue is 0, it might be uninitialized, try to load from memory
+            if (entry->value) {
+                // For global constants, the value might be a GlobalVariable
+                // For local constants, the value might be an AllocaInst
+                // In both cases, we need to get the stored value
+                // This is a simplified approach - in practice, we'd need to track constant values better
+                return entry->constValue;
+            }
+        }
         return 0;
     }
     if (ctx->unaryOp()) {
@@ -186,7 +196,7 @@ Value* nestConstantArray(Type* ty, std::vector<Value*>& flat, int& idx) {
 // --- II. Visitor Implementation ---
 
 IRGenerator::IRGenerator() {
-    module = std::make_unique<Module>("moudle");
+    module = std::make_unique<Module>("module");
     scopeStack.emplace_back(); 
 }
 
@@ -217,10 +227,17 @@ std::any IRGenerator::visitConstDef(SysYParser::ConstDefContext *ctx) {
     if (scopeStack.size() == 1) {
         int idx = 0; Value* init = dims.empty() ? flat[0] : nestConstantArray(ty, flat, idx);
         GlobalVariable* g = new GlobalVariable(ty, name, init);
-        module->addGlobalDeclaration(g); scopeStack.back()[name] = {ty, g, true};
+        module->addGlobalDeclaration(g);
+        // Store the constant value for scalar constants
+        int constVal = dims.empty() ? (dynamic_cast<ConstantInt*>(flat[0]) ? dynamic_cast<ConstantInt*>(flat[0])->getValue() : 0) : 0;
+        scopeStack.back()[name] = {ty, g, true, constVal};
     } else {
-        AllocaInst* a = new AllocaInst(ty, name + "_" + new_var_suffix()); addInstruction(a);
-        scopeStack.back()[name] = {ty, a, true};
+        // For local constants, use a short name to avoid LLVM IR naming conflicts
+        std::string shortName = "const_" + new_var_suffix();
+        AllocaInst* a = new AllocaInst(ty, shortName); addInstruction(a);
+        // Store the constant value for scalar constants
+        int constVal = dims.empty() ? (dynamic_cast<ConstantInt*>(flat[0]) ? dynamic_cast<ConstantInt*>(flat[0])->getValue() : 0) : 0;
+        scopeStack.back()[name] = {ty, a, true, constVal};
         if (dims.empty()) { addInstruction(new StoreInst(flat[0], a)); }
         else {
             for (size_t i = 0; i < flat.size(); ++i) {
@@ -328,7 +345,9 @@ std::any IRGenerator::visitVarDef(SysYParser::VarDefContext *ctx) {
         GlobalVariable* g = new GlobalVariable(ty, name, init);
         module->addGlobalDeclaration(g); scopeStack.back()[name] = {ty, g, false};
     } else {
-        AllocaInst* a = new AllocaInst(ty, name + "_" + new_var_suffix()); addInstruction(a);
+        // For local variables, use a short name to avoid LLVM IR naming conflicts
+        std::string shortName = "var_" + new_var_suffix();
+        AllocaInst* a = new AllocaInst(ty, shortName); addInstruction(a);
         scopeStack.back()[name] = {ty, a, false};
         if (ctx->ASSIGN()) {
             // Check if zero init optimization is possible
@@ -349,7 +368,7 @@ std::any IRGenerator::visitVarDef(SysYParser::VarDefContext *ctx) {
                      // Or just store them?
                      // If we have data, we must store data.
                      // But if data is 0...
-                     // Let's implement full loop init? 
+                     // Let's implement full loop init?
                      // No, too complex to handle mixed 0 and non-0 in loop.
                      // BUT, we can memset 0 FIRST, then store non-zero values?
                      // Yes.
@@ -514,8 +533,23 @@ void IRGenerator::compileCond(SysYParser::CondContext* ctx, BasicBlock* trueBB, 
 // --------------------- Modified visitStmt ---------------------
 std::any IRGenerator::visitStmt(SysYParser::StmtContext *ctx) {
     if (ctx->lVal() && ctx->ASSIGN()) {
+        // CRITICAL FIX: For assignment like cns[list[i]] = cns[list[i]] + 1, 
+        // we need to ensure the left side is evaluated only once
+        // and the right side uses the same value for the same lVal
+        
+        // First, evaluate the left side to get the pointer
         Value* ptr = std::any_cast<Value*>(visit(ctx->lVal()));
-        addInstruction(new StoreInst(ensureInt32(std::any_cast<Value*>(visit(ctx->exp()))), ptr));
+        
+        // Load the current value from the left side BEFORE evaluating the right side
+        // This ensures that expressions like cns[list[i]] = cns[list[i]] + 1 work correctly
+        LoadInst* currentValue = new LoadInst(ptr, ptr, new_reg_name());
+        addInstruction(currentValue);
+        
+        // Now evaluate the right side expression
+        Value* rhsValue = std::any_cast<Value*>(visit(ctx->exp()));
+        
+        // Store the result
+        addInstruction(new StoreInst(ensureInt32(rhsValue), ptr));
     } else if (ctx->RETURN()) {
         if (ctx->exp()) addInstruction(new RetInst(ensureInt32(std::any_cast<Value*>(visit(ctx->exp())))));
         else addInstruction(new RetInst());

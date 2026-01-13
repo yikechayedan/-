@@ -1,5 +1,5 @@
-; ModuleID = 'moudle'
-source_filename = "moudle"
+; ModuleID = 'module'
+source_filename = "module"
 
 define i32 @func1(i32 %arg0, i32 %arg1, i32 %arg2) {
 entry:
@@ -143,123 +143,125 @@ if_n0:
 
 define i32 @main() {
 entry:
-  %i1_14 = alloca i32, align 4
+  %var_14 = alloca i32, align 4
   %0 = call i32 @getint()
-  store i32 %0, i32* %i1_14, align 4
-  %i2_15 = alloca i32, align 4
+  store i32 %0, i32* %var_14, align 4
+  %var_15 = alloca i32, align 4
   %1 = call i32 @getint()
-  store i32 %1, i32* %i2_15, align 4
-  %i3_16 = alloca i32, align 4
+  store i32 %1, i32* %var_15, align 4
+  %var_16 = alloca i32, align 4
   %2 = call i32 @getint()
-  store i32 %2, i32* %i3_16, align 4
-  %i4_17 = alloca i32, align 4
+  store i32 %2, i32* %var_16, align 4
+  %var_17 = alloca i32, align 4
   %3 = call i32 @getint()
-  store i32 %3, i32* %i4_17, align 4
-  %arr_18 = alloca [10 x i32], align 4
-  %i_19 = alloca i32, align 4
-  store i32 0, i32* %i_19, align 4
+  store i32 %3, i32* %var_17, align 4
+  %var_18 = alloca [10 x i32], align 4
+  %var_19 = alloca i32, align 4
+  store i32 0, i32* %var_19, align 4
   br label %w_c0
 w_c0:
-  %4 = load i32, i32* %i_19, align 4
+  %4 = load i32, i32* %var_19, align 4
   %5 = icmp slt i32 %4, 10
   br i1 %5, label %w_b0, label %w_n0
 w_b0:
-  %6 = load i32, i32* %i_19, align 4
-  %7 = getelementptr [10 x i32], [10 x i32]* %arr_18, i32 0, i32 %6
-  %8 = call i32 @getint()
-  store i32 %8, i32* %7, align 4
-  %9 = load i32, i32* %i_19, align 4
-  %10 = add i32 %9, 1
-  store i32 %10, i32* %i_19, align 4
+  %6 = load i32, i32* %var_19, align 4
+  %7 = getelementptr [10 x i32], [10 x i32]* %var_18, i32 0, i32 %6
+  %8 = load i32, i32* %7, align 4
+  %9 = call i32 @getint()
+  store i32 %9, i32* %7, align 4
+  %10 = load i32, i32* %var_19, align 4
+  %11 = load i32, i32* %var_19, align 4
+  %12 = add i32 %11, 1
+  store i32 %12, i32* %var_19, align 4
   br label %w_c0
 w_n0:
-  %a_20 = alloca i32, align 4
-  %11 = load i32, i32* %i1_14, align 4
-  %12 = call i32 @func7(i32 %11)
-  %13 = load i32, i32* %i2_15, align 4
-  %14 = call i32 @func5(i32 %13)
-  %15 = call i32 @func6(i32 %12, i32 %14)
-  %16 = load i32, i32* %i3_16, align 4
-  %17 = call i32 @func2(i32 %15, i32 %16)
-  %18 = load i32, i32* %i4_17, align 4
-  %19 = call i32 @func3(i32 %17, i32 %18)
-  %20 = call i32 @func5(i32 %19)
-  %21 = getelementptr [10 x i32], [10 x i32]* %arr_18, i32 0, i32 0
-  %22 = load i32, i32* %21, align 4
-  %23 = getelementptr [10 x i32], [10 x i32]* %arr_18, i32 0, i32 1
+  %var_20 = alloca i32, align 4
+  %13 = load i32, i32* %var_14, align 4
+  %14 = call i32 @func7(i32 %13)
+  %15 = load i32, i32* %var_15, align 4
+  %16 = call i32 @func5(i32 %15)
+  %17 = call i32 @func6(i32 %14, i32 %16)
+  %18 = load i32, i32* %var_16, align 4
+  %19 = call i32 @func2(i32 %17, i32 %18)
+  %20 = load i32, i32* %var_17, align 4
+  %21 = call i32 @func3(i32 %19, i32 %20)
+  %22 = call i32 @func5(i32 %21)
+  %23 = getelementptr [10 x i32], [10 x i32]* %var_18, i32 0, i32 0
   %24 = load i32, i32* %23, align 4
-  %25 = call i32 @func5(i32 %24)
-  %26 = getelementptr [10 x i32], [10 x i32]* %arr_18, i32 0, i32 2
-  %27 = load i32, i32* %26, align 4
-  %28 = getelementptr [10 x i32], [10 x i32]* %arr_18, i32 0, i32 3
+  %25 = getelementptr [10 x i32], [10 x i32]* %var_18, i32 0, i32 1
+  %26 = load i32, i32* %25, align 4
+  %27 = call i32 @func5(i32 %26)
+  %28 = getelementptr [10 x i32], [10 x i32]* %var_18, i32 0, i32 2
   %29 = load i32, i32* %28, align 4
-  %30 = call i32 @func7(i32 %29)
-  %31 = call i32 @func6(i32 %27, i32 %30)
-  %32 = getelementptr [10 x i32], [10 x i32]* %arr_18, i32 0, i32 4
-  %33 = load i32, i32* %32, align 4
-  %34 = getelementptr [10 x i32], [10 x i32]* %arr_18, i32 0, i32 5
+  %30 = getelementptr [10 x i32], [10 x i32]* %var_18, i32 0, i32 3
+  %31 = load i32, i32* %30, align 4
+  %32 = call i32 @func7(i32 %31)
+  %33 = call i32 @func6(i32 %29, i32 %32)
+  %34 = getelementptr [10 x i32], [10 x i32]* %var_18, i32 0, i32 4
   %35 = load i32, i32* %34, align 4
-  %36 = call i32 @func7(i32 %35)
-  %37 = call i32 @func2(i32 %33, i32 %36)
-  %38 = call i32 @func4(i32 %25, i32 %31, i32 %37)
-  %39 = getelementptr [10 x i32], [10 x i32]* %arr_18, i32 0, i32 6
-  %40 = load i32, i32* %39, align 4
-  %41 = call i32 @func3(i32 %38, i32 %40)
-  %42 = getelementptr [10 x i32], [10 x i32]* %arr_18, i32 0, i32 7
-  %43 = load i32, i32* %42, align 4
-  %44 = call i32 @func2(i32 %41, i32 %43)
-  %45 = getelementptr [10 x i32], [10 x i32]* %arr_18, i32 0, i32 8
-  %46 = load i32, i32* %45, align 4
-  %47 = getelementptr [10 x i32], [10 x i32]* %arr_18, i32 0, i32 9
+  %36 = getelementptr [10 x i32], [10 x i32]* %var_18, i32 0, i32 5
+  %37 = load i32, i32* %36, align 4
+  %38 = call i32 @func7(i32 %37)
+  %39 = call i32 @func2(i32 %35, i32 %38)
+  %40 = call i32 @func4(i32 %27, i32 %33, i32 %39)
+  %41 = getelementptr [10 x i32], [10 x i32]* %var_18, i32 0, i32 6
+  %42 = load i32, i32* %41, align 4
+  %43 = call i32 @func3(i32 %40, i32 %42)
+  %44 = getelementptr [10 x i32], [10 x i32]* %var_18, i32 0, i32 7
+  %45 = load i32, i32* %44, align 4
+  %46 = call i32 @func2(i32 %43, i32 %45)
+  %47 = getelementptr [10 x i32], [10 x i32]* %var_18, i32 0, i32 8
   %48 = load i32, i32* %47, align 4
-  %49 = call i32 @func7(i32 %48)
-  %50 = call i32 @func3(i32 %46, i32 %49)
-  %51 = load i32, i32* %i1_14, align 4
-  %52 = call i32 @func1(i32 %44, i32 %50, i32 %51)
-  %53 = call i32 @func4(i32 %20, i32 %22, i32 %52)
-  %54 = load i32, i32* %i2_15, align 4
-  %55 = load i32, i32* %i3_16, align 4
-  %56 = call i32 @func7(i32 %55)
-  %57 = load i32, i32* %i4_17, align 4
-  %58 = call i32 @func3(i32 %56, i32 %57)
-  %59 = call i32 @func2(i32 %54, i32 %58)
-  %60 = call i32 @func3(i32 %53, i32 %59)
-  %61 = getelementptr [10 x i32], [10 x i32]* %arr_18, i32 0, i32 0
-  %62 = load i32, i32* %61, align 4
-  %63 = getelementptr [10 x i32], [10 x i32]* %arr_18, i32 0, i32 1
+  %49 = getelementptr [10 x i32], [10 x i32]* %var_18, i32 0, i32 9
+  %50 = load i32, i32* %49, align 4
+  %51 = call i32 @func7(i32 %50)
+  %52 = call i32 @func3(i32 %48, i32 %51)
+  %53 = load i32, i32* %var_14, align 4
+  %54 = call i32 @func1(i32 %46, i32 %52, i32 %53)
+  %55 = call i32 @func4(i32 %22, i32 %24, i32 %54)
+  %56 = load i32, i32* %var_15, align 4
+  %57 = load i32, i32* %var_16, align 4
+  %58 = call i32 @func7(i32 %57)
+  %59 = load i32, i32* %var_17, align 4
+  %60 = call i32 @func3(i32 %58, i32 %59)
+  %61 = call i32 @func2(i32 %56, i32 %60)
+  %62 = call i32 @func3(i32 %55, i32 %61)
+  %63 = getelementptr [10 x i32], [10 x i32]* %var_18, i32 0, i32 0
   %64 = load i32, i32* %63, align 4
-  %65 = call i32 @func1(i32 %60, i32 %62, i32 %64)
-  %66 = getelementptr [10 x i32], [10 x i32]* %arr_18, i32 0, i32 2
-  %67 = load i32, i32* %66, align 4
-  %68 = call i32 @func2(i32 %65, i32 %67)
-  %69 = getelementptr [10 x i32], [10 x i32]* %arr_18, i32 0, i32 3
-  %70 = load i32, i32* %69, align 4
-  %71 = getelementptr [10 x i32], [10 x i32]* %arr_18, i32 0, i32 4
+  %65 = getelementptr [10 x i32], [10 x i32]* %var_18, i32 0, i32 1
+  %66 = load i32, i32* %65, align 4
+  %67 = call i32 @func1(i32 %62, i32 %64, i32 %66)
+  %68 = getelementptr [10 x i32], [10 x i32]* %var_18, i32 0, i32 2
+  %69 = load i32, i32* %68, align 4
+  %70 = call i32 @func2(i32 %67, i32 %69)
+  %71 = getelementptr [10 x i32], [10 x i32]* %var_18, i32 0, i32 3
   %72 = load i32, i32* %71, align 4
-  %73 = getelementptr [10 x i32], [10 x i32]* %arr_18, i32 0, i32 5
+  %73 = getelementptr [10 x i32], [10 x i32]* %var_18, i32 0, i32 4
   %74 = load i32, i32* %73, align 4
-  %75 = call i32 @func5(i32 %74)
-  %76 = call i32 @func3(i32 %72, i32 %75)
-  %77 = getelementptr [10 x i32], [10 x i32]* %arr_18, i32 0, i32 6
-  %78 = load i32, i32* %77, align 4
-  %79 = call i32 @func5(i32 %78)
-  %80 = call i32 @func2(i32 %76, i32 %79)
-  %81 = getelementptr [10 x i32], [10 x i32]* %arr_18, i32 0, i32 7
-  %82 = load i32, i32* %81, align 4
-  %83 = getelementptr [10 x i32], [10 x i32]* %arr_18, i32 0, i32 8
+  %75 = getelementptr [10 x i32], [10 x i32]* %var_18, i32 0, i32 5
+  %76 = load i32, i32* %75, align 4
+  %77 = call i32 @func5(i32 %76)
+  %78 = call i32 @func3(i32 %74, i32 %77)
+  %79 = getelementptr [10 x i32], [10 x i32]* %var_18, i32 0, i32 6
+  %80 = load i32, i32* %79, align 4
+  %81 = call i32 @func5(i32 %80)
+  %82 = call i32 @func2(i32 %78, i32 %81)
+  %83 = getelementptr [10 x i32], [10 x i32]* %var_18, i32 0, i32 7
   %84 = load i32, i32* %83, align 4
-  %85 = call i32 @func7(i32 %84)
-  %86 = call i32 @func1(i32 %80, i32 %82, i32 %85)
-  %87 = getelementptr [10 x i32], [10 x i32]* %arr_18, i32 0, i32 9
-  %88 = load i32, i32* %87, align 4
-  %89 = call i32 @func5(i32 %88)
-  %90 = call i32 @func2(i32 %86, i32 %89)
-  %91 = load i32, i32* %i1_14, align 4
-  %92 = call i32 @func3(i32 %90, i32 %91)
-  %93 = call i32 @func1(i32 %68, i32 %70, i32 %92)
-  store i32 %93, i32* %a_20, align 4
-  %94 = load i32, i32* %a_20, align 4
-  ret i32 %94
+  %85 = getelementptr [10 x i32], [10 x i32]* %var_18, i32 0, i32 8
+  %86 = load i32, i32* %85, align 4
+  %87 = call i32 @func7(i32 %86)
+  %88 = call i32 @func1(i32 %82, i32 %84, i32 %87)
+  %89 = getelementptr [10 x i32], [10 x i32]* %var_18, i32 0, i32 9
+  %90 = load i32, i32* %89, align 4
+  %91 = call i32 @func5(i32 %90)
+  %92 = call i32 @func2(i32 %88, i32 %91)
+  %93 = load i32, i32* %var_14, align 4
+  %94 = call i32 @func3(i32 %92, i32 %93)
+  %95 = call i32 @func1(i32 %70, i32 %72, i32 %94)
+  store i32 %95, i32* %var_20, align 4
+  %96 = load i32, i32* %var_20, align 4
+  ret i32 %96
 }
 
 declare i32 @getint()

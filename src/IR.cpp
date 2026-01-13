@@ -79,8 +79,8 @@ Module::Module(const std::string& name) {
 }
 
 void Module::print(std::ostream& os) const {
-    os << "; ModuleID = 'moudle'" << std::endl;
-    os << "source_filename = \"moudle\"" << std::endl;
+    os << "; ModuleID = 'module'" << std::endl;
+    os << "source_filename = \"module\"" << std::endl;
     os << std::endl;
 
     // 打印外部声明 (如库函数) & 全局变量
